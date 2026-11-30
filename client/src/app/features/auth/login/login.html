@@ -1,1 +1,67 @@
-<p>login works!</p>
+<main class="login-page">
+    <section class="login-panel" aria-labelledby="login-title">
+      <span class="brand">DASHOP</span>
+
+      <div class="login-card">
+        <h1 id="login-title">Welcome back</h1>
+        <p>To access your account, please log in using your email and password</p>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="submitting()">
+          <div class="field">
+            @let showEmailError = email.touched && email.invalid;
+            <label for="login-email">Email address</label>
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              placeholder="Email address"
+              autocomplete="username"
+              formControlName="email"
+              required
+              [readOnly]="submitting()"
+              [attr.aria-invalid]="showEmailError ? 'true' : null"
+              [attr.aria-describedby]="showEmailError ? 'email-error' : null"
+            />
+            @if (showEmailError) {
+              <p id="email-error" class="error" role="alert">
+                {{ email.hasError('required') ? 'Enter your email address.' : 'Enter a valid email address.' }}
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            @let showPasswordError = password.touched && password.invalid;
+            <label for="login-password">Password</label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              placeholder="Password"
+              autocomplete="current-password"
+              formControlName="password"
+              required
+              [readOnly]="submitting()"
+              [attr.aria-invalid]="showPasswordError ? 'true' : null"
+              [attr.aria-describedby]="showPasswordError ? 'password-error' : null"
+            />
+            @if (showPasswordError) {
+              <p id="password-error" class="error" role="alert">Enter your password.</p>
+            }
+          </div>
+
+          <button type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Signing in…' : 'Log in' }}
+          </button>
+        </form>
+
+        @if (errorMessage()) {
+          <p class="error notice" role="alert">{{ errorMessage() }}</p>
+        }
+        @if (signedIn()) {
+          <p class="notice" role="status">Signed in successfully.</p>
+        }
+      </div>
+    </section>
+
+    <div class="login-art" aria-hidden="true"></div>
+  </main>

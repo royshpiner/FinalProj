@@ -1,0 +1,150 @@
+:host {
+  display: block;
+}
+
+.login-page {
+  display: grid;
+  grid-template-columns: clamp(20rem, 33.611vw, 30.25rem) minmax(0, 1fr);
+  min-block-size: 100dvh;
+  background: var(--color-surface);
+}
+
+.login-panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(9rem, 15vh, 10rem) 1.5rem;
+}
+
+.brand {
+  position: absolute;
+  inset-block-start: 4.375rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-brand);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.login-card {
+  inline-size: min(100%, 21.5rem);
+  min-block-size: 21.25rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  color: var(--color-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+}
+
+form {
+  display: grid;
+  gap: 1.5rem;
+  margin-block-start: 1.5rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.125rem;
+}
+
+label {
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+input {
+  inline-size: 100%;
+  min-block-size: 2.375rem;
+  padding-inline: 0.75rem;
+  border: 1px solid rgb(18 19 20 / 24%);
+  border-radius: 0.25rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.75rem;
+}
+
+input::placeholder {
+  color: #787986;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+button {
+  min-block-size: 2.3125rem;
+  padding-inline: 1rem;
+  border: 0;
+  border-radius: 99px;
+  background: var(--color-brand);
+  color: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.025rem;
+  cursor: pointer;
+}
+
+button:hover:enabled {
+  background: var(--color-brand-hover);
+}
+
+button:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+:where(input, button):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.notice {
+  margin-block-start: 1rem;
+}
+
+.login-art {
+  background: var(--color-brand) url('/images/login-art.png') center / cover no-repeat;
+}
+
+@media (max-width: 48rem) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-panel {
+    align-content: center;
+    gap: 2.5rem;
+    padding-block: 3rem;
+  }
+
+  .brand {
+    position: static;
+    transform: none;
+  }
+
+  .login-card {
+    min-block-size: auto;
+  }
+
+  .login-art {
+    display: none;
+  }
+
+  input,
+  button {
+    min-block-size: 2.75rem;
+  }
+}
