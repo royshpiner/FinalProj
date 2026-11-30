@@ -1,0 +1,27 @@
+:root {
+    --color-surface: #fff;
+    --color-text: #121314;
+    --color-heading: #414045;
+    --color-brand: #2961e0;
+    --color-brand-hover: #2237bd;
+    --color-border: #85878c;
+    --color-error: #b42318;
+  }
+  
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  
+  body {
+    margin: 0;
+    color: var(--color-text);
+    font-family: 'Rubik Variable', 'Segoe UI', sans-serif;
+    line-height: 1.5;
+  }
+  
+  input,
+  button {
+    font: inherit;
+  }
