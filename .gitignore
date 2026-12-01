@@ -1,2 +1,6 @@
 /AGENTS.md
 /output/pdf/Final-Project-Implementation-Plan.pdf
+
+
+/server/App_Data/users.json
+/server/App_Data/users.json.*.tmp
