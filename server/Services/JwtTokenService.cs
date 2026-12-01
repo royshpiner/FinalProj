@@ -21,7 +21,8 @@ public sealed class JwtTokenService(IOptionsMonitor<JwtBearerOptions> jwtOptions
         var expiresAt = DateTimeOffset.UtcNow.AddMinutes(30);
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, user.Id.ToString())
+            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, user.Email)
         };
 
         foreach (var role in user.Roles)

@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { AuthApi } from '../auth-api';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -14,6 +15,7 @@ import { AuthApi } from '../auth-api';
 export class Login {
   private readonly auth = inject(AuthApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
@@ -24,7 +26,6 @@ export class Login {
   protected readonly password = this.form.controls.password;
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal('');
-  protected readonly signedIn = signal(false);
 
   protected submit(): void {
     if (this.submitting()) {
@@ -32,7 +33,6 @@ export class Login {
     }
 
     this.errorMessage.set('');
-    this.signedIn.set(false);
     this.email.setValue(this.email.value.trim());
 
     if (this.form.invalid) {
@@ -50,7 +50,7 @@ export class Login {
       .subscribe({
         next: () => {
           this.password.reset();
-          this.signedIn.set(true);
+          void this.router.navigateByUrl('/stations/blocked', { replaceUrl: true });
         },
         error: (error: unknown) => this.errorMessage.set(this.describeError(error)),
       });

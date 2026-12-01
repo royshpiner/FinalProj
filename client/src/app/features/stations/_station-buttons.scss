@@ -1,0 +1,39 @@
+.station-button {
+  display: inline-flex;
+  min-block-size: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid var(--color-text);
+  border-radius: 99px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+
+.station-button:not(:disabled):hover {
+  background: var(--color-canvas);
+}
+
+.station-button-primary {
+  border-color: transparent;
+  background: var(--gradient-primary);
+  color: var(--color-surface);
+}
+
+.station-button-primary:not(:disabled):hover {
+  background: var(--color-brand-hover);
+}
+
+.station-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.station-button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}

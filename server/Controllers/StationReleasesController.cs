@@ -1,0 +1,50 @@
+using System.Security.Claims;
+using Dashop.Api.Data;
+using Dashop.Api.Dtos;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Dashop.Api.Controllers;
+
+[ApiController]
+[Authorize(Roles = "Admin")]
+[Route("api/station-releases")]
+public sealed class StationReleasesController(JsonStationStore stationStore) : ControllerBase
+{
+    [HttpPost]
+    public async Task<ActionResult<StationRelease[]>> Create(
+        CreateStationReleaseRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.RequestId == Guid.Empty
+            || request.DurationHours is not (1 or 10)
+            || request.StationIds is not { Length: > 0 })
+        {
+            return BadRequest("Provide a request ID, at least one station, and a duration of 1 or 10 hours.");
+        }
+
+        if (!Guid.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var ids = request.StationIds.ToHashSet();
+        var stations = await stationStore.ReadAllAsync(cancellationToken);
+        var knownIds = stations.Select(station => station.Id).ToHashSet();
+
+        if (!ids.IsSubsetOf(knownIds))
+        {
+            return BadRequest("Every station ID must exist.");
+        }
+
+        var saved = await stationStore.CreateReleasesAsync(
+            request.RequestId, userId, ids, request.DurationHours, cancellationToken);
+
+        if (saved is null)
+        {
+            return Conflict("The request ID is already used or a station has an overlapping release.");
+        }
+
+        return Ok(saved);
+    }
+}

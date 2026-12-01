@@ -1,0 +1,22 @@
+<header class="stations-header">
+  <h1>Stations</h1>
+  <button
+    class="station-button station-button-primary"
+    type="button"
+    [disabled]="refreshDisabled()"
+    (click)="refreshRequested.emit()"
+  >
+    Refresh
+  </button>
+</header>
+
+<nav class="station-tabs" aria-label="Station views">
+  <a routerLink="/stations/blocked" routerLinkActive="active" ariaCurrentWhenActive="page">
+    Blocked Endpoints
+  </a>
+  <a routerLink="/stations/released" routerLinkActive="active" ariaCurrentWhenActive="page">
+    Temporarily Released Endpoints
+  </a>
+</nav>
+
+<ng-content />

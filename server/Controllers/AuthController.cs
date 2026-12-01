@@ -55,6 +55,8 @@ public sealed class AuthController(
             .Select(claim => claim.Value)
             .ToArray();
 
-        return Ok(new { userId, roles });
+        var email = User.FindFirst(ClaimTypes.Email)?.Value;
+
+        return Ok(new { userId, email, roles });
     }
 }

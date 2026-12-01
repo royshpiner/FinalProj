@@ -1,0 +1,108 @@
+<app-stations-layout
+  [refreshDisabled]="stations.isLoading() || releasing()"
+  (refreshRequested)="refreshStations()"
+>
+  <div class="station-card">
+    <div class="station-toolbar">
+      <div class="station-search">
+        <label for="station-search">Search</label>
+        <input
+          #stationSearch
+          id="station-search"
+          type="search"
+          placeholder="Search"
+          aria-label="Search stations"
+          (input)="searchTerm.set(stationSearch.value)"
+        />
+      </div>
+    </div>
+
+    @if (releaseMessage()) {
+      <p class="station-message" role="status">{{ releaseMessage() }}</p>
+    }
+
+    @if (releaseError()) {
+      <p class="station-message" role="alert">{{ releaseError() }}</p>
+    }
+
+    @if (stations.error()) {
+      <p class="station-message" role="alert">Could not load stations.</p>
+    } @else if (stations.hasValue()) {
+      <div class="station-table-scroll">
+        <table class="station-table" aria-label="Blocked Endpoints">
+          <thead>
+            <tr>
+              <th scope="col">
+                <input
+                  #selectVisible
+                  type="checkbox"
+                  aria-label="Select all visible stations"
+                  [checked]="visibleSelection().checked"
+                  [indeterminate]="visibleSelection().indeterminate"
+                  [disabled]="visibleStationIds().length === 0"
+                  (change)="setStationsSelected(visibleStationIds(), selectVisible.checked)"
+                />
+              </th>
+              <th scope="col">MAC address</th>
+              <th scope="col">IP address</th>
+              <th scope="col">Switch</th>
+              <th scope="col">Port</th>
+              <th scope="col">Operating system</th>
+              <th scope="col">Block type</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (station of filteredStations(); track station.id) {
+              <tr>
+                <td>
+                  <input
+                    #stationCheckbox
+                    type="checkbox"
+                    [checked]="selectedStationIds().has(station.id)"
+                    [attr.aria-label]="'Select station ' + station.ipAddress"
+                    (change)="setStationsSelected([station.id], stationCheckbox.checked)"
+                  />
+                </td>
+                <td>{{ station.macAddress }}</td>
+                <td>{{ station.ipAddress }}</td>
+                <td>{{ station.switchName }}</td>
+                <td>{{ station.switchPort }}</td>
+                <td>{{ station.operatingSystem }}</td>
+                <td>{{ station.blockType }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">No blocked stations.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="station-selection">
+        <p role="status">{{ selectedStationIds().size }} selected</p>
+        @if (canRelease() && selectedStationIds().size > 0) {
+          <div class="station-release-actions" role="group" aria-label="Release selected stations">
+            <button
+              class="station-button"
+              type="button"
+              (click)="releaseStations(10)"
+              [disabled]="releaseDisabled()"
+            >
+              10 Hours
+            </button>
+            <button
+              class="station-button"
+              type="button"
+              (click)="releaseStations(1)"
+              [disabled]="releaseDisabled()"
+            >
+              1 hour
+            </button>
+          </div>
+        }
+      </div>
+    } @else if (stations.isLoading()) {
+      <p class="station-message" role="status">Loading stations…</p>
+    }
+  </div>
+</app-stations-layout>

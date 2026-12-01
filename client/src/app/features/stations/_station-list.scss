@@ -1,0 +1,144 @@
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.station-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.station-toolbar,
+.station-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.station-toolbar {
+  padding-block-start: 24px;
+}
+
+.station-search {
+  display: flex;
+  flex: 0 1 28.5rem;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+.station-search label {
+  color: var(--color-text);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.station-search input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 38px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+}
+
+.station-search input::placeholder {
+  color: var(--color-placeholder);
+  font-size: 0.75rem;
+}
+
+.station-selection {
+  justify-content: flex-start;
+  margin-block-start: auto;
+  border-block-start: 1px solid var(--color-divider);
+}
+
+.station-selection p {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.station-release-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.station-table-scroll {
+  overflow-x: auto;
+}
+
+.station-table {
+  inline-size: 100%;
+  min-inline-size: 40rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.station-table th,
+.station-table td {
+  padding: 8px 16px;
+  border-block-start: 1px solid var(--color-divider);
+  text-align: start;
+}
+
+.station-table thead tr {
+  block-size: 40px;
+}
+
+.station-table th {
+  border-block-start: 0;
+  color: var(--color-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.station-table tbody tr {
+  block-size: 58px;
+}
+
+.station-table th:has(input[type='checkbox']),
+.station-table td:has(input[type='checkbox']) {
+  inline-size: 48px;
+  padding-inline: 16px;
+}
+
+.station-table input[type='checkbox'] {
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  accent-color: var(--color-brand-hover);
+  vertical-align: middle;
+}
+
+.station-search input:focus-visible,
+.station-table input:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.station-message {
+  margin: 0;
+  padding: 10px 20px;
+  color: var(--color-heading);
+  font-size: 0.875rem;
+}
+
+.station-message[role='alert'] {
+  color: var(--color-error);
+}

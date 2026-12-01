@@ -4,3 +4,4 @@
 
 /server/App_Data/users.json
 /server/App_Data/users.json.*.tmp
+/server/App_Data/station-releases.json

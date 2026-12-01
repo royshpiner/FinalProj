@@ -1,0 +1,61 @@
+@use '../station-buttons';
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.stations-header {
+  display: flex;
+  min-block-size: 40px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 32px;
+}
+
+.stations-header h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.station-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 24px;
+}
+
+.station-tabs a {
+  display: inline-flex;
+  min-block-size: 38px;
+  align-items: center;
+  padding-inline: 16px;
+  border-radius: 99px;
+  color: var(--color-heading);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  text-decoration: none;
+}
+
+.station-tabs a:hover {
+  background: var(--color-surface);
+  color: var(--color-brand-hover);
+}
+
+.station-tabs a.active {
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.station-tabs a:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}

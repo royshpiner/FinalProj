@@ -1,6 +1,6 @@
 <main class="login-page">
     <section class="login-panel" aria-labelledby="login-title">
-      <span class="brand">DASHOP</span>
+      <span class="brand dashop-wordmark"><strong>DASH</strong>OP</span>
 
       <div class="login-card">
         <h1 id="login-title">Welcome back</h1>
@@ -14,6 +14,7 @@
               id="login-email"
               name="email"
               type="email"
+              placeholder="Email address"
               autocomplete="username"
               formControlName="email"
               required
@@ -35,6 +36,7 @@
               id="login-password"
               name="password"
               type="password"
+              placeholder="Password"
               autocomplete="current-password"
               formControlName="password"
               required
@@ -54,9 +56,6 @@
 
         @if (errorMessage()) {
           <p class="error notice" role="alert">{{ errorMessage() }}</p>
-        }
-        @if (signedIn()) {
-          <p class="notice" role="status">Signed in successfully.</p>
         }
       </div>
     </section>

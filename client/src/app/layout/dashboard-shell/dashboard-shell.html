@@ -1,0 +1,36 @@
+<div class="dashboard">
+  <div class="dashboard-rail">
+    <span class="dashop-wordmark"><strong>DASH</strong>OP</span>
+    <nav aria-label="Main navigation">
+      <a
+        class="dashboard-link"
+        routerLink="/stations"
+        routerLinkActive="dashboard-link-active"
+        ariaCurrentWhenActive="location"
+      >
+        Stations
+      </a>
+    </nav>
+  </div>
+
+  <div class="dashboard-workspace">
+    <header class="dashboard-topbar">
+      @if (currentUser(); as user) {
+        <div class="dashboard-account">
+          <span class="dashboard-avatar" aria-hidden="true">{{
+            user.email?.charAt(0) || '?'
+          }}</span>
+          <div class="dashboard-account-details">
+            <strong>{{ user.email ?? 'Signed-in user' }}</strong>
+            <span>{{ roleLabel() }}</span>
+          </div>
+        </div>
+        <button class="dashboard-sign-out" type="button" (click)="signOut()">Sign out</button>
+      }
+    </header>
+
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+</div>
