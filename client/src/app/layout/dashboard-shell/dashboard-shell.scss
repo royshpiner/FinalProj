@@ -14,8 +14,10 @@
 }
 
 .dashboard-rail .dashop-wordmark {
+  --dashop-logo-width: 45px;
+
   align-self: center;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
 }
 
 .dashboard-link {
@@ -96,6 +98,30 @@
   text-transform: uppercase;
 }
 
+.dashboard-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.dashboard-board-toggle {
+  min-block-size: 38px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.dashboard-board-toggle:hover {
+  background: var(--color-canvas);
+}
+
 .dashboard-sign-out {
   flex: 0 0 auto;
   margin-inline-start: auto;
@@ -111,11 +137,21 @@
   cursor: pointer;
 }
 
+.dashboard-actions .dashboard-sign-out {
+  margin-inline-start: 0;
+}
+
 .dashboard-sign-out:hover {
   background: var(--color-canvas);
 }
 
+.dashboard-sign-out-error {
+  color: var(--color-error);
+  font-size: 0.875rem;
+}
+
 .dashboard-link:focus-visible,
+.dashboard-board-toggle:focus-visible,
 .dashboard-sign-out:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
@@ -144,6 +180,8 @@
   }
 
   .dashboard-topbar {
+    flex-wrap: wrap;
     padding-inline: 12px;
+    padding-block: 8px;
   }
 }

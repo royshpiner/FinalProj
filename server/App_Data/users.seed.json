@@ -2,11 +2,19 @@
   {
     "id": "fca5c60b-2362-41dc-ae3f-32067deec279",
     "email": "admin@example.test",
-    "roles": ["Admin"]
+    "username": "admin",
+    "firstName": "Demo",
+    "lastName": "Admin",
+    "roles": ["Admin"],
+    "segments": []
   },
   {
     "id": "3c101fec-e859-4312-97d8-2e367fa3360d",
     "email": "viewer@example.test",
-    "roles": ["View"]
+    "username": "viewer",
+    "firstName": "Demo",
+    "lastName": "Viewer",
+    "roles": ["View"],
+    "segments": []
   }
 ]

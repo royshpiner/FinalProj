@@ -10,6 +10,16 @@
       >
         Stations
       </a>
+      @if (isAdmin()) {
+        <a
+          class="dashboard-link"
+          routerLink="/admin/users"
+          routerLinkActive="dashboard-link-active"
+          ariaCurrentWhenActive="location"
+        >
+          Admin
+        </a>
+      }
     </nav>
   </div>
 
@@ -25,7 +35,30 @@
             <span>{{ roleLabel() }}</span>
           </div>
         </div>
-        <button class="dashboard-sign-out" type="button" (click)="signOut()">Sign out</button>
+        <div class="dashboard-actions">
+          <button
+            #boardToggle
+            class="dashboard-board-toggle"
+            type="button"
+            aria-controls="dashboard-message-board"
+            [attr.aria-expanded]="boardVisible()"
+            (click)="toggleBoard()"
+          >
+            {{ boardVisible() ? 'Hide board' : 'Show board' }}
+          </button>
+
+          <button
+            class="dashboard-sign-out"
+            type="button"
+            [disabled]="signingOut()"
+            (click)="signOut()"
+          >
+            {{ signingOut() ? 'Signing out…' : 'Sign out' }}
+          </button>
+          @if (signOutError(); as error) {
+            <span class="dashboard-sign-out-error" role="alert">{{ error }}</span>
+          }
+        </div>
       }
     </header>
 

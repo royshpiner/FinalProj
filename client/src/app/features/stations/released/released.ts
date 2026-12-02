@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { interval, map } from 'rxjs';
-import { Station } from '../station';
+import { filterStations, MacSortDirection, sortStationsByMac, Station } from '../station';
 import { StationsLayout } from '../stations-layout/stations-layout';
 
 interface ReleasedStation extends Station {
@@ -17,21 +17,34 @@ interface ReleasedStation extends Station {
   templateUrl: './released.html',
 })
 export class Released {
-  protected readonly stations = httpResource<ReleasedStation[]>(
-    () => '/api/stations?status=released',
-  );
+  protected readonly stations = httpResource<ReleasedStation[]>(() => ({
+    url: '/api/stations',
+    params: { status: 'released' },
+    timeout: 15_000,
+  }));
   private readonly now = toSignal(interval(1_000).pipe(map(() => Date.now())), {
     initialValue: Date.now(),
   });
+  protected readonly searchTerm = signal('');
+
+  private readonly filteredStations = computed(() =>
+    this.stations.hasValue()
+      ? filterStations(this.stations.value(), this.searchTerm())
+      : [],
+  );
+
+  protected readonly macSortDirection = signal<MacSortDirection>('ascending');
+  private readonly sortedStations = computed(() =>
+    sortStationsByMac(this.filteredStations(), this.macSortDirection()),
+  );
 
   protected readonly releasedRows = computed(() => {
-    if (!this.stations.hasValue()) {
-      return [];
-    }
-
     const now = this.now();
-    return this.stations.value().map((station) => {
-      const secondsRemaining = Math.max(0, Math.ceil((Date.parse(station.releaseExpiresAt) - now) / 1_000));
+    return this.sortedStations().map((station) => {
+      const secondsRemaining = Math.max(
+        0,
+        Math.ceil((Date.parse(station.releaseExpiresAt) - now) / 1_000),
+      );
 
       return {
         station,
@@ -40,6 +53,12 @@ export class Released {
       };
     });
   });
+
+  protected toggleMacSort(): void {
+    this.macSortDirection.update((direction) =>
+      direction === 'ascending' ? 'descending' : 'ascending',
+    );
+  }
 
   protected refreshStations(): void {
     this.stations.reload();

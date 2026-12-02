@@ -1,12 +1,22 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 import { authGuard } from './features/auth/auth-guard';
+import { adminGuard } from './features/auth/admin-guard';
+import { AuthApi } from './features/auth/auth-api';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   {
     path: 'login',
     title: 'Log in | DASHOP',
-    loadComponent: () => import('./features/auth/login/login').then(({ Login }) => Login),
+    canActivate: [
+      () =>
+        inject(AuthApi).currentUser()
+          ? inject(Router).createUrlTree(['/stations/blocked'])
+          : true,
+    ],
+    loadComponent: () =>
+      import('./features/auth/login/login').then(({ Login }) => Login),
   },
   {
     path: '',
@@ -23,13 +33,33 @@ export const routes: Routes = [
             path: 'blocked',
             title: 'Blocked Endpoints | DASHOP',
             loadComponent: () =>
-              import('./features/stations/blocked/blocked').then(({ Blocked }) => Blocked),
+              import('./features/stations/blocked/blocked')
+                .then(({ Blocked }) => Blocked),
           },
           {
             path: 'released',
             title: 'Temporarily Released Endpoints | DASHOP',
             loadComponent: () =>
-              import('./features/stations/released/released').then(({ Released }) => Released),
+              import('./features/stations/released/released')
+                .then(({ Released }) => Released),
+          },
+        ],
+      },
+      {
+        path: 'admin',
+        children: [
+          {
+            path: '',
+            redirectTo: 'users',
+            pathMatch: 'full',
+          },
+          {
+            path: 'users',
+            title: 'Users | DASHOP',
+            canActivate: [adminGuard],
+            loadComponent: () =>
+              import('./features/admin/users/users')
+                .then(({ Users }) => Users),
           },
         ],
       },

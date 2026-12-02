@@ -30,8 +30,8 @@
               }
             ],
             "styles": [
-            "node_modules/@fontsource-variable/rubik/index.css",
-            "src/styles.scss"
+              "node_modules/@fontsource-variable/rubik/index.css",
+              "src/styles.scss"
             ]
           },
           "configurations": {
@@ -60,6 +60,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "buildTarget": "dashop-client:build:production"

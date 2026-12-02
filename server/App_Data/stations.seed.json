@@ -16,5 +16,95 @@
       "switchPort": "Gi1/0/12",
       "operatingSystem": "Ubuntu",
       "blockType": "Manual"
+    },
+    {
+      "id": "580c9690-183a-434d-8e3b-f6696e167274",
+      "macAddress": "02:00:00:00:00:30",
+      "ipAddress": "192.0.2.30",
+      "switchName": "Demo Switch 01",
+      "switchPort": "Gi1/0/9",
+      "operatingSystem": "Windows 11",
+      "blockType": "ACL"
+    },
+    {
+      "id": "38bbcc07-b47c-4a49-9d3f-efb81d38fca5",
+      "macAddress": "02:00:00:00:00:31",
+      "ipAddress": "192.0.2.31",
+      "switchName": "Demo Switch 01",
+      "switchPort": "Gi1/0/10",
+      "operatingSystem": "Windows 10",
+      "blockType": "Port Block"
+    },
+    {
+      "id": "5670f0de-1f33-4217-83b4-7aebd0397f51",
+      "macAddress": "02:00:00:00:00:32",
+      "ipAddress": "192.0.2.32",
+      "switchName": "Demo Switch 01",
+      "switchPort": "Gi1/0/11",
+      "operatingSystem": "macOS",
+      "blockType": "Policy"
+    },
+    {
+      "id": "e01948d0-7ca3-4513-918d-ec2c35b7ef86",
+      "macAddress": "02:00:00:00:00:40",
+      "ipAddress": "192.0.2.40",
+      "switchName": "Demo Switch 02",
+      "switchPort": "Gi1/0/13",
+      "operatingSystem": "Ubuntu",
+      "blockType": "ACL"
+    },
+    {
+      "id": "6cd96498-d5c6-4408-b755-598125a8cfd8",
+      "macAddress": "02:00:00:00:00:41",
+      "ipAddress": "192.0.2.41",
+      "switchName": "Demo Switch 02",
+      "switchPort": "Gi1/0/14",
+      "operatingSystem": "Debian",
+      "blockType": "Port Block"
+    },
+    {
+      "id": "ebd12580-281f-45c4-9b67-379d53572454",
+      "macAddress": "02:00:00:00:00:42",
+      "ipAddress": "192.0.2.42",
+      "switchName": "Demo Switch 02",
+      "switchPort": "Gi1/0/15",
+      "operatingSystem": "Windows 11",
+      "blockType": "Manual"
+    },
+    {
+      "id": "eed2ecac-c851-4784-afb2-9537dbbc8207",
+      "macAddress": "02:00:00:00:00:50",
+      "ipAddress": "192.0.2.50",
+      "switchName": "Demo Switch 03",
+      "switchPort": "Gi1/0/3",
+      "operatingSystem": "Embedded Linux",
+      "blockType": "Policy"
+    },
+    {
+      "id": "8ad75e2f-6d07-4e44-9b70-6be3611fb16d",
+      "macAddress": "02:00:00:00:00:51",
+      "ipAddress": "192.0.2.51",
+      "switchName": "Demo Switch 03",
+      "switchPort": "Gi1/0/4",
+      "operatingSystem": "macOS",
+      "blockType": "ACL"
+    },
+    {
+      "id": "139139f5-5962-4a57-91fd-964a878eeb8d",
+      "macAddress": "02:00:00:00:00:52",
+      "ipAddress": "192.0.2.52",
+      "switchName": "Demo Switch 03",
+      "switchPort": "Gi1/0/5",
+      "operatingSystem": "Windows 11",
+      "blockType": "Port Block"
+    },
+    {
+      "id": "1f0d3e16-a4b1-4361-a537-d4ad6a3a6cc5",
+      "macAddress": "02:00:00:00:00:60",
+      "ipAddress": "192.0.2.60",
+      "switchName": "Demo Switch 03",
+      "switchPort": "Gi1/0/6",
+      "operatingSystem": "Ubuntu",
+      "blockType": "Manual"
     }
   ]

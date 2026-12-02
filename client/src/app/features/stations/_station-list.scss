@@ -108,6 +108,34 @@
   white-space: nowrap;
 }
 
+.station-sort-button {
+  display: inline-flex;
+  min-block-size: 24px;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--color-brand-hover);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.station-sort-button::after {
+  content: '';
+  inline-size: 6px;
+  block-size: 6px;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.station-table th[aria-sort='ascending'] .station-sort-button::after {
+  transform: rotate(225deg);
+}
+
 .station-table tbody tr {
   block-size: 58px;
 }
@@ -127,7 +155,8 @@
 }
 
 .station-search input:focus-visible,
-.station-table input:focus-visible {
+.station-table input:focus-visible,
+.station-sort-button:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }

@@ -12,4 +12,10 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Remove="App_Data/**/*.json" />
+    <Content Include="App_Data/users.seed.json;App_Data/stations.seed.json"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

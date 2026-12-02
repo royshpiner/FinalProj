@@ -1,59 +1,61 @@
-# DashopClient
+# DASHOP client
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+DASHOP is an Angular client backed by the ASP.NET Core API in `../server`. Install Node.js 24, npm, and the .NET 11 SDK.
 
-## Development server
+## First run on a machine
 
-To start a local development server, run:
+From `server/`, trust the local HTTPS certificate and configure .NET User Secrets. Generate the signing key once per machine. Replace the password placeholders with your local demo passwords.
 
-```bash
-ng serve
+```powershell
+dotnet dev-certs https --trust
+
+$keyBytes = New-Object byte[] 64
+$random = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try { $random.GetBytes($keyBytes) } finally { $random.Dispose() }
+dotnet user-secrets set 'AppSettings:Token' ([Convert]::ToBase64String($keyBytes))
+dotnet user-secrets set 'DemoUsers:Passwords:admin@example.test' '<demo admin password>'
+dotnet user-secrets set 'DemoUsers:Passwords:viewer@example.test' '<demo viewer password>'
+
+dotnet run -- --SeedDemoUsers=true
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+The seeder creates missing demo accounts. Existing accounts keep their current passwords. Runtime users and station releases are stored in local JSON files under `server/App_Data/`. Seed examples are tracked in Git.
 
-## Code scaffolding
+## Start both apps
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Run the API from `server/`:
 
-```bash
-ng generate component component-name
+```powershell
+dotnet run
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Run Angular from `client/`. Install dependencies with `npm.cmd ci` on a fresh checkout.
 
-```bash
-ng generate --help
+```powershell
+$env:NODE_USE_SYSTEM_CA = '1'
+npm.cmd start
 ```
 
-## Building
+Open [DASHOP](http://localhost:4200/login). Angular proxies `/api/` to `https://localhost:7043`. For a `502`, confirm that the API is listening on that address and that the development certificate is trusted by Node.js.
 
-To build the project run:
+## Verify and build
 
-```bash
-ng build
+From `client/`:
+
+```powershell
+npm.cmd test -- --watch=false
+npm.cmd run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+From `server/`, run `dotnet build`. To smoke-test the app, sign in as the demo admin, release a synthetic station from **Blocked Endpoints**, and verify that it appears under **Temporarily Released Endpoints**. The demo viewer can read the station lists.
 
-## Running unit tests
+To verify session persistence, open **Admin** as the demo admin and reload. The Users page should reopen with the same account. Click **Sign out**, then try to open `/admin/users` again. DASHOP should take you to the login page. The browser session expires after 30 minutes.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Generate Angular files
 
-```bash
-ng test
+From `client/`, use the project’s installed CLI:
+
+```powershell
+npm.cmd run ng -- generate component features/example
+npm.cmd run ng -- generate service features/example/example-api
 ```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

@@ -8,8 +8,9 @@ import {
   ReleaseDurationHours,
   StationReleasesApi,
 } from '../station-releases-api';
-import { Station } from '../station';
+import { filterStations, MacSortDirection, sortStationsByMac, Station } from '../station';
 import { StationsLayout } from '../stations-layout/stations-layout';
+import { MessageBoardState } from '../../../layout/message-board/message-board-state';
 
 @Component({
   imports: [StationsLayout],
@@ -20,6 +21,7 @@ import { StationsLayout } from '../stations-layout/stations-layout';
 export class Blocked {
   private readonly auth = inject(AuthApi);
   private readonly releaseApi = inject(StationReleasesApi);
+  private readonly messageBoard = inject(MessageBoardState);
   private readonly destroyRef = inject(DestroyRef);
   private pendingRelease: CreateStationReleaseRequest | null = null;
 
@@ -27,35 +29,24 @@ export class Blocked {
     () => this.auth.currentUser()?.roles.includes('Admin') ?? false,
   );
   protected readonly releasing = signal(false);
-  protected readonly releaseMessage = signal('');
   protected readonly releaseError = signal('');
 
-  protected readonly stations = httpResource<Station[]>(() => '/api/stations');
+  protected readonly stations = httpResource<Station[]>(() => ({
+    url: '/api/stations',
+    timeout: 15_000,
+  }));
   protected readonly searchTerm = signal('');
 
-  protected readonly filteredStations = computed(() => {
-    if (!this.stations.hasValue()) {
-      return [];
-    }
+  protected readonly filteredStations = computed(() =>
+    this.stations.hasValue()
+      ? filterStations(this.stations.value(), this.searchTerm())
+      : [],
+  );
 
-    const stations = this.stations.value();
-    const query = this.searchTerm().trim().toLowerCase();
-
-    if (!query) {
-      return stations;
-    }
-
-    return stations.filter((station) =>
-      [
-        station.macAddress,
-        station.ipAddress,
-        station.switchName,
-        station.switchPort,
-        station.operatingSystem,
-        station.blockType,
-      ].some((value) => value.toLowerCase().includes(query)),
-    );
-  });
+  protected readonly macSortDirection = signal<MacSortDirection>('ascending');
+  protected readonly sortedStations = computed(() =>
+    sortStationsByMac(this.filteredStations(), this.macSortDirection()),
+  );
 
   protected readonly selectedStationIds = linkedSignal<Station[], ReadonlySet<string>>({
     source: () => this.stations.hasValue() ? this.stations.value() : [],
@@ -83,7 +74,8 @@ export class Blocked {
     const count = visibleIds.filter((id) => selectedIds.has(id)).length;
 
     return {
-      checked: visibleIds.length > 0 && count === visibleIds.length,
+      // The minus is drawn by indeterminate. A checked input toggles off when clicked.
+      checked: count > 0,
       indeterminate: count > 0 && count < visibleIds.length,
     };
   });
@@ -119,7 +111,6 @@ export class Blocked {
       : { requestId: crypto.randomUUID(), stationIds, durationHours };
 
     this.pendingRelease = request;
-    this.releaseMessage.set('');
     this.releaseError.set('');
     this.releasing.set(true);
 
@@ -130,11 +121,17 @@ export class Blocked {
       next: (releases) => {
         this.pendingRelease = null;
         this.setStationsSelected(request.stationIds, false);
-        this.releaseMessage.set(
-          releases.length === 1
-            ? '1 station temporarily released.'
-            : `${releases.length} stations temporarily released.`,
-        );
+        const firstRelease = releases[0];
+
+        if (firstRelease) {
+          this.messageBoard.add({
+            id: request.requestId,
+            text: releases.length === 1
+              ? '1 station temporarily released.'
+              : `${releases.length} stations temporarily released.`,
+            createdAt: firstRelease.releasedAt,
+          });
+        }
         this.stations.reload();
       },
       error: (error: unknown) => {
@@ -145,6 +142,12 @@ export class Blocked {
           : 'Could not confirm the release. Retry with the same selection and duration.');
       },
     });
+  }
+
+  protected toggleMacSort(): void {
+    this.macSortDirection.update((direction) =>
+      direction === 'ascending' ? 'descending' : 'ascending',
+    );
   }
 
   protected refreshStations(): void {

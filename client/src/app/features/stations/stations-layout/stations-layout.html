@@ -1,13 +1,27 @@
 <header class="stations-header">
   <h1>Stations</h1>
-  <button
-    class="station-button station-button-primary"
-    type="button"
-    [disabled]="refreshDisabled()"
-    (click)="refreshRequested.emit()"
-  >
-    Refresh
-  </button>
+
+  <div class="stations-refresh-actions">
+    <select
+      #refreshMode
+      class="station-button stations-refresh-mode"
+      aria-label="Automatic station refresh"
+      [value]="refreshSettings.mode()"
+      (change)="refreshSettings.setMode(refreshMode.value)"
+    >
+      <option value="automatic">Refresh: Every 10 s</option>
+      <option value="manual">Refresh: Manual only</option>
+    </select>
+
+    <button
+      class="station-button station-button-primary"
+      type="button"
+      [disabled]="refreshDisabled()"
+      (click)="requestRefresh()"
+    >
+      Refresh
+    </button>
+  </div>
 </header>
 
 <nav class="station-tabs" aria-label="Station views">
@@ -19,4 +33,7 @@
   </a>
 </nav>
 
-<ng-content />
+<div class="stations-content" [class.board-hidden]="!boardVisible()">
+  <ng-content />
+  <app-message-board id="dashboard-message-board" [hidden]="!boardVisible()" />
+</div>

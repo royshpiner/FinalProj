@@ -34,11 +34,16 @@ button {
 }
 
 .dashop-wordmark {
-  background: linear-gradient(115deg, #5c9ae4, #0059df 45%, #1c2bb3 85%);
-  background-clip: text;
+  display: inline-block;
+  flex-shrink: 0;
+  inline-size: var(--dashop-logo-width, 86px);
+  aspect-ratio: 86 / 80;
+  background: url('/images/dashop-logo.svg') center / contain no-repeat;
   color: transparent;
   font-weight: 400;
   line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .dashop-wordmark strong {
@@ -47,6 +52,8 @@ button {
 
 @media (forced-colors: active) {
   .dashop-wordmark {
+    aspect-ratio: auto;
+    background: none;
     color: CanvasText;
   }
 }

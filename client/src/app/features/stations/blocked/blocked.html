@@ -17,10 +17,6 @@
       </div>
     </div>
 
-    @if (releaseMessage()) {
-      <p class="station-message" role="status">{{ releaseMessage() }}</p>
-    }
-
     @if (releaseError()) {
       <p class="station-message" role="alert">{{ releaseError() }}</p>
     }
@@ -43,7 +39,11 @@
                   (change)="setStationsSelected(visibleStationIds(), selectVisible.checked)"
                 />
               </th>
-              <th scope="col">MAC address</th>
+              <th scope="col" [attr.aria-sort]="macSortDirection()">
+                <button class="station-sort-button" type="button" (click)="toggleMacSort()">
+                  MAC address
+                </button>
+              </th>
               <th scope="col">IP address</th>
               <th scope="col">Switch</th>
               <th scope="col">Port</th>
@@ -52,7 +52,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (station of filteredStations(); track station.id) {
+            @for (station of sortedStations(); track station.id) {
               <tr>
                 <td>
                   <input

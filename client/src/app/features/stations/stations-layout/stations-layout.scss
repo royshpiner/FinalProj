@@ -24,6 +24,20 @@
   line-height: 1.25;
 }
 
+.stations-refresh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.stations-refresh-mode {
+  max-inline-size: 100%;
+  font-family: inherit;
+}
+
 .station-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -58,4 +72,22 @@
 .station-tabs a:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+.stations-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 72rem) {
+  .stations-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(16rem, 23vw, 27.125rem);
+  }
+
+  .stations-content.board-hidden {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

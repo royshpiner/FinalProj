@@ -3,6 +3,19 @@
   (refreshRequested)="refreshStations()"
 >
   <div class="station-card">
+    <div class="station-toolbar">
+      <div class="station-search">
+        <label for="released-search">Search</label>
+        <input
+          #releasedSearch
+          id="released-search"
+          type="search"
+          placeholder="Search"
+          aria-label="Search released stations"
+          (input)="searchTerm.set(releasedSearch.value)"
+        />
+      </div>
+    </div>
     @if (stations.error()) {
       <p class="station-message" role="alert">Could not load released stations.</p>
     } @else if (stations.hasValue()) {
@@ -10,7 +23,11 @@
         <table class="station-table" aria-label="Temporarily Released Endpoints">
           <thead>
             <tr>
-              <th scope="col">MAC address</th>
+              <th scope="col" [attr.aria-sort]="macSortDirection()">
+                <button class="station-sort-button" type="button" (click)="toggleMacSort()">
+                  MAC address
+                </button>
+              </th>
               <th scope="col">IP address</th>
               <th scope="col">Switch</th>
               <th scope="col">Port</th>
