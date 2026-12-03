@@ -10,7 +10,11 @@ import { MessageBoardState } from './message-board-state';
 })
 export class MessageBoard {
   private readonly state = inject(MessageBoardState);
-  protected readonly messages = this.state.messages;
+  protected readonly activity = this.state.activity;
+
+  protected retry(): void {
+    this.state.refresh();
+  }
 
   protected close(): void {
     this.state.hide();

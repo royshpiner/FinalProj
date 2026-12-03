@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Dashop.Api.Data;
 using Dashop.Api.Dtos;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dashop.Api.Controllers;
@@ -10,16 +11,55 @@ namespace Dashop.Api.Controllers;
 [Authorize(Roles = "Admin")]
 [Route("api/users")]
 public sealed class UsersController(
-    JsonUserStore userStore) : ControllerBase
+    JsonUserStore userStore,
+    IPasswordHasher<AppUser> passwordHasher) : ControllerBase
 {
+    [HttpPost]
+    public async Task<ActionResult<UserListItem>> Create(
+        [FromBody] CreateUserRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var actorId))
+        {
+            return Unauthorized();
+        }
+
+        var user = new AppUser
+        {
+            Id = Guid.NewGuid(),
+            Username = request.Username.Trim(),
+            FirstName = request.FirstName.Trim(),
+            LastName = request.LastName.Trim(),
+            Email = request.Email.Trim(),
+            Roles = [request.Role],
+            PasswordHash = string.Empty
+        };
+        user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
+
+        var result = await userStore.CreateAsync(user, actorId, cancellationToken);
+        return result switch
+        {
+            JsonUserStore.CreationResult.Created => StatusCode(StatusCodes.Status201Created, ToListItem(user)),
+            JsonUserStore.CreationResult.ActorNotAdmin => Forbid(),
+            JsonUserStore.CreationResult.DuplicateIdentity => DuplicateIdentity(),
+            _ => throw new InvalidOperationException("Unexpected user creation result.")
+        };
+    }
+
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(
         Guid id,
         [FromBody] UpdateUserRequest request,
         CancellationToken cancellationToken)
     {
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var actorId))
+        {
+            return Unauthorized();
+        }
+
         var result = await userStore.UpdateProfileAsync(
             id,
+            actorId,
             request.Username.Trim(),
             request.FirstName.Trim(),
             request.LastName.Trim(),
@@ -30,10 +70,8 @@ public sealed class UsersController(
         {
             JsonUserStore.ProfileUpdateResult.Updated => NoContent(),
             JsonUserStore.ProfileUpdateResult.NotFound => NotFound(),
-            JsonUserStore.ProfileUpdateResult.DuplicateIdentity => Conflict(new ProblemDetails
-            {
-                Title = "The username or email address is already in use."
-            }),
+            JsonUserStore.ProfileUpdateResult.ActorNotAdmin => Forbid(),
+            JsonUserStore.ProfileUpdateResult.DuplicateIdentity => DuplicateIdentity(),
             _ => throw new InvalidOperationException("Unexpected profile update result.")
         };
     }
@@ -68,16 +106,20 @@ public sealed class UsersController(
         var users = await userStore.ReadAllAsync(
             cancellationToken);
 
-        var results = users
-            .Select(user => new UserListItem(
-                user.Id,
-                user.Email,
-                user.Username,
-                user.FirstName,
-                user.LastName,
-                user.Roles,
-                user.Segments))
-            .ToArray();
-        return Ok(results);
+        return Ok(users.Select(ToListItem).ToArray());
     }
+
+    private ConflictObjectResult DuplicateIdentity() => Conflict(new ProblemDetails
+    {
+        Title = "The username or email address is already in use."
+    });
+
+    private static UserListItem ToListItem(AppUser user) => new(
+        user.Id,
+        user.Email,
+        user.Username,
+        user.FirstName,
+        user.LastName,
+        user.Roles,
+        user.Segments);
 }

@@ -57,6 +57,28 @@
         @if (errorMessage()) {
           <p class="error notice" role="alert">{{ errorMessage() }}</p>
         }
+
+        <div class="login-help">
+          <span>Need help?</span>
+          <button type="button" aria-haspopup="dialog" (click)="supportDialog.showModal()">
+            Contact Us
+          </button>
+        </div>
+
+        <dialog
+          #supportDialog
+          class="login-support"
+          aria-labelledby="login-support-title"
+          aria-describedby="login-support-description"
+        >
+          <h2 id="login-support-title">Sign-in help</h2>
+          <p id="login-support-description">
+            Contact your DASHOP administrator for help with your account or sign-in.
+          </p>
+          <form method="dialog">
+            <button type="submit" autofocus>Close</button>
+          </form>
+        </dialog>
       </div>
     </section>
 

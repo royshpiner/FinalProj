@@ -10,12 +10,12 @@ public sealed class JsonStationStore(IWebHostEnvironment environment)
 
     public Task<Station[]> ReadAllAsync(CancellationToken cancellationToken)
     {
-        return JsonArrayFile.ReadAsync<Station>(_stationPath, cancellationToken);
+        return JsonFile.ReadAsync<Station[]>(_stationPath, cancellationToken);
     }
 
-    public Task<StationRelease[]> ReadReleasesAsync(CancellationToken cancellationToken)
+    public async Task<StationRelease[]> ReadReleasesAsync(CancellationToken cancellationToken)
     {
-        return JsonArrayFile.ReadIfExistsAsync<StationRelease>(_releasePath, cancellationToken);
+        return await JsonFile.ReadIfExistsAsync<StationRelease[]>(_releasePath, cancellationToken) ?? [];
     }
 
     public async Task<StationRelease[]?> CreateReleasesAsync(
@@ -57,7 +57,7 @@ public sealed class JsonStationStore(IWebHostEnvironment environment)
                 ReleasedByUserId = userId
             }).ToArray();
 
-            await JsonArrayFile.WriteAsync<StationRelease>(_releasePath, [.. history, .. added], cancellationToken);
+            await JsonFile.WriteAsync<StationRelease[]>(_releasePath, [.. history, .. added], cancellationToken);
             return added;
         }
         finally

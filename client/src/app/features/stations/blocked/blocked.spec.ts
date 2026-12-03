@@ -37,6 +37,7 @@ describe('Blocked station selection', () => {
     http = TestBed.inject(HttpTestingController);
     TestBed.tick();
     http.expectOne({ method: 'GET', url: '/api/stations' }).flush(stations);
+    http.expectOne({ method: 'GET', url: '/api/activity' }).flush([]);
     await fixture.whenStable();
   });
 

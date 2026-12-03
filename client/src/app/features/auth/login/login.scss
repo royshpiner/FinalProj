@@ -113,6 +113,58 @@ button:disabled {
   margin-block-start: 1rem;
 }
 
+.login-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.login-help button {
+  min-block-size: 1.5rem;
+  padding: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--color-brand);
+  font: inherit;
+  letter-spacing: normal;
+}
+
+.login-help button:hover {
+  background: transparent;
+  color: var(--color-brand-hover);
+  text-decoration: underline;
+}
+
+.login-support {
+  inline-size: min(24rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+}
+
+.login-support::backdrop {
+  background: rgb(18 19 20 / 24%);
+}
+
+.login-support h2 {
+  margin: 0 0 0.5rem;
+  color: var(--color-heading);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.login-support form {
+  justify-items: end;
+  margin-block-start: 1rem;
+}
+
 .login-art {
   background: var(--color-brand) url('/images/login-art.png') center / cover no-repeat;
 }
@@ -142,7 +194,8 @@ button:disabled {
   }
 
   input,
-  button {
+  button,
+  .login-help button {
     min-block-size: 2.75rem;
   }
 }

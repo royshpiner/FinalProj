@@ -15,36 +15,52 @@
           (input)="searchTerm.set(releasedSearch.value)"
         />
       </div>
+      <app-station-column-picker />
     </div>
     @if (stations.error()) {
       <p class="station-message" role="alert">Could not load released stations.</p>
     } @else if (stations.hasValue()) {
       <div class="station-table-scroll">
-        <table class="station-table" aria-label="Temporarily Released Endpoints">
+        <table
+          class="station-table"
+          aria-label="Temporarily Released Endpoints"
+          [style.--station-visible-columns]="columns.visible().length"
+        >
           <thead>
             <tr>
+              <th class="station-expand-cell" scope="col" aria-label="Station details"></th>
               <th scope="col" [attr.aria-sort]="macSortDirection()">
                 <button class="station-sort-button" type="button" (click)="toggleMacSort()">
                   MAC address
                 </button>
               </th>
-              <th scope="col">IP address</th>
-              <th scope="col">Switch</th>
-              <th scope="col">Port</th>
-              <th scope="col">Operating system</th>
-              <th scope="col">Block type</th>
+              @for (column of columns.visible(); track column.key) {
+                <th scope="col">{{ column.label }}</th>
+              }
               <th scope="col">Release time</th>
             </tr>
           </thead>
           <tbody>
             @for (row of releasedRows(); track row.station.id) {
+              @let expanded = expandedStationId() === row.station.id;
+              @let detailsId = 'released-details-' + row.station.id;
               <tr>
+                <td class="station-expand-cell">
+                  <button
+                    class="station-expand"
+                    type="button"
+                    [attr.aria-label]="'Details for station ' + row.station.macAddress"
+                    [attr.aria-expanded]="expanded"
+                    [attr.aria-controls]="expanded ? detailsId : null"
+                    (click)="expandedStationId.set(expanded ? null : row.station.id)"
+                  >
+                    <img src="/images/stations/chevron-down.svg" width="24" height="24" alt="" />
+                  </button>
+                </td>
                 <td>{{ row.station.macAddress }}</td>
-                <td>{{ row.station.ipAddress }}</td>
-                <td>{{ row.station.switchName }}</td>
-                <td>{{ row.station.switchPort }}</td>
-                <td>{{ row.station.operatingSystem }}</td>
-                <td>{{ row.station.blockType }}</td>
+                @for (column of columns.visible(); track column.key) {
+                  <td>{{ row.station[column.key] }}</td>
+                }
                 <td>
                   <span
                     class="release-time"
@@ -55,9 +71,21 @@
                   </span>
                 </td>
               </tr>
+              @if (expanded) {
+                <tr class="station-detail-row" [id]="detailsId">
+                  <td [attr.colspan]="columns.visible().length + 3">
+                    <app-station-row-details
+                      [station]="row.station"
+                      [releaseExpiresAt]="row.station.releaseExpiresAt"
+                    />
+                  </td>
+                </tr>
+              }
             } @empty {
               <tr>
-                <td colspan="7">No temporarily released stations.</td>
+                <td [attr.colspan]="columns.visible().length + 3">
+                  No temporarily released stations.
+                </td>
               </tr>
             }
           </tbody>

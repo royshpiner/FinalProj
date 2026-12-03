@@ -3,17 +3,20 @@ import { Component, computed, DestroyRef, inject, linkedSignal, signal } from '@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { AuthApi } from '../../auth/auth-api';
+import { StationColumnPicker } from '../station-column-picker/station-column-picker';
+import { StationColumns } from '../station-columns';
 import {
   CreateStationReleaseRequest,
   ReleaseDurationHours,
   StationReleasesApi,
 } from '../station-releases-api';
 import { filterStations, MacSortDirection, sortStationsByMac, Station } from '../station';
+import { StationRowDetails } from '../station-row-details/station-row-details';
 import { StationsLayout } from '../stations-layout/stations-layout';
 import { MessageBoardState } from '../../../layout/message-board/message-board-state';
 
 @Component({
-  imports: [StationsLayout],
+  imports: [StationsLayout, StationColumnPicker, StationRowDetails],
   selector: 'app-blocked',
   styleUrl: './blocked.scss',
   templateUrl: './blocked.html',
@@ -25,6 +28,8 @@ export class Blocked {
   private readonly destroyRef = inject(DestroyRef);
   private pendingRelease: CreateStationReleaseRequest | null = null;
 
+  protected readonly columns = inject(StationColumns);
+
   protected readonly canRelease = computed(
     () => this.auth.currentUser()?.roles.includes('Admin') ?? false,
   );
@@ -35,6 +40,13 @@ export class Blocked {
     url: '/api/stations',
     timeout: 15_000,
   }));
+  protected readonly expandedStationId = linkedSignal<Station[], string | null>({
+    source: () => (this.stations.hasValue() ? this.stations.value() : []),
+    computation: (stations, previous) => {
+      const id = previous?.value ?? null;
+      return stations.some((station) => station.id === id) ? id : null;
+    },
+  });
   protected readonly searchTerm = signal('');
 
   protected readonly filteredStations = computed(() =>
@@ -118,20 +130,10 @@ export class Blocked {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.releasing.set(false)),
     ).subscribe({
-      next: (releases) => {
+      next: () => {
         this.pendingRelease = null;
         this.setStationsSelected(request.stationIds, false);
-        const firstRelease = releases[0];
-
-        if (firstRelease) {
-          this.messageBoard.add({
-            id: request.requestId,
-            text: releases.length === 1
-              ? '1 station temporarily released.'
-              : `${releases.length} stations temporarily released.`,
-            createdAt: firstRelease.releasedAt,
-          });
-        }
+        this.messageBoard.refresh();
         this.stations.reload();
       },
       error: (error: unknown) => {

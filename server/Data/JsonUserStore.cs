@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 
 namespace Dashop.Api.Data;
@@ -12,8 +14,12 @@ public sealed class JsonUserStore(IWebHostEnvironment environment)
     public async Task<AppUser[]> ReadAllAsync(
         CancellationToken cancellationToken)
     {
-        return await JsonArrayFile.ReadAsync<AppUser>(
-            _usersPath, cancellationToken);
+        return (await ReadDirectoryAsync(cancellationToken)).Users;
+    }
+
+    public async Task<UserActivity[]> ReadActivityAsync(CancellationToken cancellationToken)
+    {
+        return (await ReadDirectoryAsync(cancellationToken)).Activity;
     }
     public async Task<AppUser?> FindByEmailAsync(
         string email,
@@ -28,8 +34,43 @@ public sealed class JsonUserStore(IWebHostEnvironment environment)
 
     public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken)
     {
-        var users = await JsonArrayFile.ReadIfExistsAsync<AppUser>(_usersPath, cancellationToken);
+        var users = await ReadAllAsync(cancellationToken);
         return users.Any(user => user.Id == id);
+    }
+
+    public enum CreationResult
+    {
+        Created,
+        ActorNotAdmin,
+        DuplicateIdentity
+    }
+
+    public async Task<CreationResult> CreateAsync(
+        AppUser user, Guid actorId, CancellationToken cancellationToken)
+    {
+        await _writeLock.WaitAsync(cancellationToken);
+        try
+        {
+            var directory = await ReadDirectoryAsync(cancellationToken);
+            var users = directory.Users;
+            if (!IsAdmin(users, actorId))
+            {
+                return CreationResult.ActorNotAdmin;
+            }
+
+            if (HasDuplicateIdentity(users, user.Username, user.Email))
+            {
+                return CreationResult.DuplicateIdentity;
+            }
+
+            var entry = CreateActivity(actorId, user, "Added", "success");
+            await SaveChangeAsync(directory, [.. users, user], entry, cancellationToken);
+            return CreationResult.Created;
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
     }
 
     public enum RemovalResult
@@ -49,9 +90,9 @@ public sealed class JsonUserStore(IWebHostEnvironment environment)
 
         try
         {
-            var users = await ReadAllAsync(cancellationToken);
-            var actor = users.SingleOrDefault(user => user.Id == actorId);
-            if (actor is null || !actor.Roles.Contains("Admin", StringComparer.Ordinal))
+            var directory = await ReadDirectoryAsync(cancellationToken);
+            var users = directory.Users;
+            if (!IsAdmin(users, actorId))
             {
                 return RemovalResult.ActorNotAdmin;
             }
@@ -61,13 +102,15 @@ public sealed class JsonUserStore(IWebHostEnvironment environment)
                 return RemovalResult.SelfRemoval;
             }
 
-            var remaining = users.Where(user => user.Id != id).ToArray();
-            if (remaining.Length == users.Length)
+            var removed = users.SingleOrDefault(user => user.Id == id);
+            if (removed is null)
             {
                 return RemovalResult.NotFound;
             }
 
-            await JsonArrayFile.WriteAsync(_usersPath, remaining, cancellationToken);
+            var remaining = users.Where(user => user.Id != id).ToArray();
+            var entry = CreateActivity(actorId, removed, "Removed", "warning");
+            await SaveChangeAsync(directory, remaining, entry, cancellationToken);
             return RemovalResult.Removed;
         }
         finally
@@ -80,11 +123,13 @@ public sealed class JsonUserStore(IWebHostEnvironment environment)
     {
         Updated,
         NotFound,
+        ActorNotAdmin,
         DuplicateIdentity
     }
 
     public async Task<ProfileUpdateResult> UpdateProfileAsync(
         Guid id,
+        Guid actorId,
         string username,
         string firstName,
         string lastName,
@@ -95,18 +140,20 @@ public sealed class JsonUserStore(IWebHostEnvironment environment)
 
         try
         {
-            var users = await ReadAllAsync(cancellationToken);
+            var directory = await ReadDirectoryAsync(cancellationToken);
+            var users = directory.Users;
+            if (!IsAdmin(users, actorId))
+            {
+                return ProfileUpdateResult.ActorNotAdmin;
+            }
+
             var index = Array.FindIndex(users, user => user.Id == id);
             if (index < 0)
             {
                 return ProfileUpdateResult.NotFound;
             }
 
-            var duplicate = users.Any(user => user.Id != id &&
-                (string.Equals(user.Username, username, StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase)));
-
-            if (duplicate)
+            if (HasDuplicateIdentity(users, username, email, id))
             {
                 return ProfileUpdateResult.DuplicateIdentity;
             }
@@ -124,7 +171,8 @@ public sealed class JsonUserStore(IWebHostEnvironment environment)
                 Segments = existing.Segments
             };
 
-            await JsonArrayFile.WriteAsync(_usersPath, users, cancellationToken);
+            var entry = CreateActivity(actorId, users[index], "Updated", "info");
+            await SaveChangeAsync(directory, users, entry, cancellationToken);
             return ProfileUpdateResult.Updated;
         }
         finally
@@ -133,12 +181,49 @@ public sealed class JsonUserStore(IWebHostEnvironment environment)
         }
     }
 
+    private async Task<UserDirectory> ReadDirectoryAsync(CancellationToken cancellationToken = default)
+    {
+        using var document = await JsonFile.ReadIfExistsAsync<JsonDocument>(_usersPath, cancellationToken);
+        if (document is null)
+        {
+            return new UserDirectory([], []);
+        }
+
+        var root = document.RootElement;
+        return root.ValueKind switch
+        {
+            JsonValueKind.Array => new UserDirectory(root.Deserialize<AppUser[]>(JsonFile.Options)!, []),
+            JsonValueKind.Object => root.Deserialize<UserDirectory>(JsonFile.Options)!,
+            _ => throw new InvalidDataException("users.json must contain a user directory or a legacy user array.")
+        };
+    }
+
+    private Task SaveChangeAsync(
+        UserDirectory directory, AppUser[] users, UserActivity entry, CancellationToken cancellationToken) =>
+        JsonFile.WriteAsync(_usersPath, new UserDirectory(users, [.. directory.Activity, entry]), cancellationToken);
+
+    private static UserActivity CreateActivity(Guid actorId, AppUser user, string action, string severity)
+    {
+        var subject = string.IsNullOrWhiteSpace(user.Username) ? "a user" : $"user {user.Username}";
+        return new UserActivity(Guid.NewGuid(), DateTimeOffset.UtcNow, actorId, user.Id, severity, $"{action} {subject}.");
+    }
+
+    private static bool IsAdmin(AppUser[] users, Guid id) =>
+        users.Any(user => user.Id == id && user.Roles.Contains("Admin", StringComparer.Ordinal));
+
+    private static bool HasDuplicateIdentity(
+        AppUser[] users, string username, string email, Guid? excludedId = null) =>
+        users.Any(user => user.Id != excludedId &&
+            (string.Equals(user.Username, username, StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase)));
+
     public async Task<int> SeedDemoUsersAsync(
         IConfiguration configuration,
         IPasswordHasher<AppUser> passwordHasher)
     {
-        var users = (await JsonArrayFile.ReadIfExistsAsync<AppUser>(_usersPath)).ToList();
-        var profiles = await JsonArrayFile.ReadAsync<DemoProfile>(_seedPath);
+        var directory = await ReadDirectoryAsync();
+        var users = directory.Users.ToList();
+        var profiles = await JsonFile.ReadAsync<DemoProfile[]>(_seedPath);
         var originalCount = users.Count;
 
         foreach (var profile in profiles)
@@ -176,11 +261,15 @@ public sealed class JsonUserStore(IWebHostEnvironment environment)
         var added = users.Count - originalCount;
         if (added > 0)
         {
-            await JsonArrayFile.WriteAsync(_usersPath, users.ToArray());
+            await JsonFile.WriteAsync(_usersPath, directory with { Users = users.ToArray() });
         }
 
         return added;
     }
+
+    private sealed record UserDirectory(
+        [property: JsonRequired] AppUser[] Users,
+        [property: JsonRequired] UserActivity[] Activity);
 
     private sealed record DemoProfile(
     Guid Id,

@@ -1,6 +1,6 @@
 <div class="dashboard">
   <div class="dashboard-rail">
-    <span class="dashop-wordmark"><strong>DASH</strong>OP</span>
+    <img class="dashboard-logo" src="/images/dashop-logo.svg" width="86" height="80" alt="DASHOP" />
     <nav aria-label="Main navigation">
       <a
         class="dashboard-link"
@@ -8,6 +8,7 @@
         routerLinkActive="dashboard-link-active"
         ariaCurrentWhenActive="location"
       >
+        <span class="dashboard-link-icon dashboard-stations-icon" aria-hidden="true"></span>
         Stations
       </a>
       @if (isAdmin()) {
@@ -17,6 +18,7 @@
           routerLinkActive="dashboard-link-active"
           ariaCurrentWhenActive="location"
         >
+          <span class="dashboard-link-icon dashboard-settings-icon" aria-hidden="true"></span>
           Admin
         </a>
       }

@@ -61,6 +61,7 @@
 }
 
 .admin-settings-link:focus-visible,
+.add-user-button:focus-visible,
 .user-action:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
@@ -90,11 +91,18 @@
   padding: 24px 20px 16px;
 }
 
-.users-toolbar h2 {
-  margin: 0;
-  color: var(--color-heading);
-  font-size: 1.125rem;
+.add-user-button {
+  min-block-size: 38px;
+  margin-inline-start: auto;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--gradient-primary);
+  color: var(--color-surface);
+  font-size: 0.875rem;
   font-weight: 500;
+  letter-spacing: 0.4px;
+  cursor: pointer;
 }
 
 .users-search {
@@ -228,7 +236,7 @@
   color: var(--color-error);
 }
 
-.edit-user-dialog,
+.user-form-dialog,
 .remove-user-dialog {
   max-block-size: calc(100dvh - 2rem);
   border: 0;
@@ -237,41 +245,45 @@
   color: var(--color-text);
 }
 
-.edit-user-dialog {
+.user-form-dialog {
   inline-size: min(26.75rem, calc(100% - 2rem));
   padding: clamp(2rem, 6vmin, 4rem);
   box-shadow: 0 4px 15px rgb(44 63 88 / 35%);
 }
 
-.edit-user-dialog::backdrop,
+.user-form-dialog::backdrop,
 .remove-user-dialog::backdrop {
   background: rgb(18 19 20 / 24%);
 }
 
-.edit-user-dialog h2 {
+.user-form-dialog h2 {
   margin: 0 0 2rem;
   font-size: 1.75rem;
   font-weight: 500;
   line-height: 1.18;
 }
 
-.edit-user-dialog form {
+.user-form-dialog form {
   display: grid;
   gap: 24px;
 }
 
-.edit-user-field {
+.create-user-dialog form {
+  gap: 16px;
+}
+
+.user-form-field {
   display: grid;
   gap: 4px;
 }
 
-.edit-user-field label {
+.user-form-field label {
   color: var(--color-heading);
   font-size: 0.75rem;
   line-height: 1.17;
 }
 
-.edit-user-field input {
+.user-form-field :is(input, select) {
   inline-size: 100%;
   min-block-size: 38px;
   padding-inline: 12px;
@@ -279,16 +291,17 @@
   border-radius: 4px;
   background: var(--color-surface);
   color: var(--color-text);
+  font-family: inherit;
   font-size: 0.875rem;
 }
 
-.edit-user-dialog :is(input, button):focus-visible,
+.user-form-dialog :is(input, select, button):focus-visible,
 .remove-user-dialog button:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 
-.edit-user-dismiss {
+.user-form-dismiss {
   position: absolute;
   inset-block-start: 8px;
   inset-inline-end: 8px;
@@ -304,26 +317,26 @@
   cursor: pointer;
 }
 
-.edit-user-actions,
+.user-form-actions,
 .remove-user-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
 }
 
-.edit-user-actions {
+.user-form-actions {
   justify-content: flex-end;
   margin-block-start: 8px;
 }
 
-.edit-user-error,
+.user-form-error,
 .remove-user-error {
   margin: 0;
   color: var(--color-error);
   font-size: 0.875rem;
 }
 
-.edit-user-actions button,
+.user-form-actions button,
 .remove-user-actions button {
   min-block-size: 37px;
   padding: 0 20px;
@@ -336,19 +349,19 @@
   letter-spacing: 0.4px;
 }
 
-.edit-user-actions button:enabled,
+.user-form-actions button:enabled,
 .remove-user-actions button:enabled {
   cursor: pointer;
 }
 
-.edit-user-actions .edit-user-save {
+.user-form-actions .user-form-submit {
   min-inline-size: 100px;
   border-color: transparent;
   background: var(--color-brand-hover);
   color: var(--color-surface);
 }
 
-.edit-user-actions .edit-user-save:disabled,
+.user-form-actions .user-form-submit:disabled,
 .remove-user-actions .remove-user-confirm:disabled {
   opacity: 0.6;
 }

@@ -1,0 +1,25 @@
+@let endpoint = station();
+<dl>
+  <div>
+    <dt>MAC address</dt>
+    <dd>
+      <bdi>{{ endpoint.macAddress }}</bdi>
+    </dd>
+  </div>
+  @for (field of fields; track field.key) {
+    <div>
+      <dt>{{ field.label }}</dt>
+      <dd>
+        <bdi>{{ endpoint[field.key] }}</bdi>
+      </dd>
+    </div>
+  }
+  @if (releaseExpiresAt(); as expiresAt) {
+    <div>
+      <dt>Release expires</dt>
+      <dd>
+        <time [attr.datetime]="expiresAt">{{ expiresAt | date: 'medium' }}</time>
+      </dd>
+    </div>
+  }
+</dl>

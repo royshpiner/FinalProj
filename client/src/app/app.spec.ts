@@ -34,6 +34,19 @@ describe('App routing', () => {
       'Admin settings',
     );
     http.expectOne({ method: 'GET', url: '/api/users' }).flush([]);
+    http.expectOne({ method: 'GET', url: '/api/activity' }).flush([
+      {
+        id: 'user:previous-event',
+        createdAt: '2026-01-01T08:00:00Z',
+        kind: 'user',
+        severity: 'success',
+        text: 'Added user demo.',
+      },
+    ]);
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.querySelector('.message-entry')?.textContent).toContain(
+      'Added user demo.',
+    );
     http.verify();
   });
 });

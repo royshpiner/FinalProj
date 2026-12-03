@@ -1,0 +1,31 @@
+<button
+  class="station-button column-picker-trigger"
+  type="button"
+  aria-haspopup="dialog"
+  (click)="picker.showModal()"
+>
+  <img src="/images/stations/columns.svg" width="14" height="14" alt="" />
+  Customize Columns
+</button>
+
+<dialog #picker class="column-picker" aria-labelledby="column-picker-title">
+  <h2 id="column-picker-title">Customize columns</h2>
+
+  <div class="column-options">
+    @for (column of columns.options; track column.key) {
+      <label>
+        <input
+          #toggle
+          type="checkbox"
+          [checked]="columns.visible().includes(column)"
+          (change)="columns.setVisible(column.key, toggle.checked)"
+        />
+        {{ column.label }}
+      </label>
+    }
+  </div>
+
+  <form method="dialog">
+    <button class="station-button station-button-primary" type="submit">Done</button>
+  </form>
+</dialog>

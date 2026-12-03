@@ -18,6 +18,7 @@ import { AuthApi } from '../../auth/auth-api';
 export class Users {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly formBuilder = inject(NonNullableFormBuilder);
   private editingUserId: string | null = null;
   protected readonly signedInUser = inject(AuthApi).currentUser;
   protected readonly userToRemove = signal<User | null>(null);
@@ -30,7 +31,8 @@ export class Users {
     dialog.showModal();
   }
 
-  protected readonly boardVisible = inject(MessageBoardState).visible;
+  private readonly messageBoard = inject(MessageBoardState);
+  protected readonly boardVisible = this.messageBoard.visible;
 
   protected readonly users = httpResource<User[]>(() => ({
     url: '/api/users',
@@ -61,7 +63,71 @@ export class Users {
     });
   });
 
-  protected readonly editForm = inject(NonNullableFormBuilder).group({
+  protected readonly createForm = this.formBuilder.group({
+    username: '',
+    firstName: '',
+    lastName: '',
+    email: ['', Validators.email],
+    password: '',
+    role: this.formBuilder.control<'View' | 'Admin'>('View'),
+  });
+  protected readonly creatingUser = signal(false);
+  protected readonly createError = signal('');
+
+  protected openCreateDialog(dialog: HTMLDialogElement): void {
+    this.createError.set('');
+    dialog.showModal();
+  }
+
+  protected createUser(dialog: HTMLDialogElement): void {
+    if (!dialog.open || this.creatingUser()) {
+      return;
+    }
+
+    const { username, firstName, lastName, email, password, role } = this.createForm.getRawValue();
+    const request = {
+      username: username.trim(),
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim(),
+      password,
+      role,
+    };
+    this.createForm.setValue(request);
+    this.createError.set('');
+
+    if (this.createForm.invalid || !password.trim()) {
+      this.createError.set('Fill in all fields and check the email address and field lengths.');
+      return;
+    }
+
+    this.creatingUser.set(true);
+    this.createForm.disable();
+    this.http
+      .post<User>('/api/users', request, { timeout: 15_000 })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.createForm.enable();
+          this.creatingUser.set(false);
+        }),
+      )
+      .subscribe({
+        next: () => {
+          dialog.close();
+          this.users.reload();
+          this.messageBoard.refresh();
+        },
+        error: (error: unknown) => {
+          this.createError.set(this.describeCreateError(error));
+          if (!(error instanceof HttpErrorResponse) || error.status === 0 || error.status >= 500) {
+            this.users.reload();
+          }
+        },
+      });
+  }
+
+  protected readonly editForm = this.formBuilder.group({
     username: '',
     firstName: '',
     lastName: '',
@@ -124,6 +190,7 @@ export class Users {
         next: () => {
           dialog.close();
           this.users.reload();
+          this.messageBoard.refresh();
         },
         error: (error: unknown) => this.editError.set(this.describeEditError(error)),
       });
@@ -151,7 +218,10 @@ export class Users {
         finalize(() => this.removingUser.set(false)),
       )
       .subscribe({
-        next: finish,
+        next: () => {
+          finish();
+          this.messageBoard.refresh();
+        },
         error: (error: unknown) => {
           if (error instanceof HttpErrorResponse && error.status === 404) {
             finish();
@@ -161,6 +231,21 @@ export class Users {
           this.removeError.set('Could not remove this user. Please try again.');
         },
       });
+  }
+
+  private describeCreateError(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      switch (error.status) {
+        case 400:
+          return 'Check the profile, password, and role and try again.';
+        case 403:
+          return 'You need the Admin role to add users.';
+        case 409:
+          return 'The username or email address is already in use.';
+      }
+    }
+
+    return 'Could not confirm that the user was added. Check the directory before trying again.';
   }
 
   private describeEditError(error: unknown): string {

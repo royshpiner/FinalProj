@@ -23,6 +23,14 @@
             (input)="searchTerm.set(userSearch.value)"
           />
         </div>
+        <button
+          class="add-user-button"
+          type="button"
+          aria-haspopup="dialog"
+          (click)="openCreateDialog(addDialog)"
+        >
+          Add user
+        </button>
       </div>
 
       @if (users.error()) {
@@ -100,13 +108,86 @@
   <app-message-board id="dashboard-message-board" [hidden]="!boardVisible()" />
 </div>
 <dialog
+  #addDialog
+  class="user-form-dialog create-user-dialog"
+  aria-labelledby="add-user-title"
+  (cancel)="onDialogCancel($event, creatingUser())"
+  (close)="createForm.reset()"
+>
+  <button
+    class="user-form-dismiss"
+    type="button"
+    aria-label="Close add user dialog"
+    [disabled]="creatingUser()"
+    (click)="addDialog.close()"
+  >
+    <img src="/images/message-board/close.svg" width="20" height="20" alt="" />
+  </button>
+
+  <h2 id="add-user-title">Add user</h2>
+
+  <form [formGroup]="createForm" (ngSubmit)="createUser(addDialog)">
+    <div class="user-form-field">
+      <label for="add-username">User name</label>
+      <input
+        id="add-username"
+        type="text"
+        formControlName="username"
+        autocomplete="off"
+        required
+        maxlength="80"
+        autofocus
+      />
+    </div>
+    <div class="user-form-field">
+      <label for="add-first-name">First name</label>
+      <input id="add-first-name" type="text" formControlName="firstName" required maxlength="100" />
+    </div>
+    <div class="user-form-field">
+      <label for="add-last-name">Last name</label>
+      <input id="add-last-name" type="text" formControlName="lastName" required maxlength="100" />
+    </div>
+    <div class="user-form-field">
+      <label for="add-email">Email address</label>
+      <input id="add-email" type="email" formControlName="email" required maxlength="254" />
+    </div>
+    <div class="user-form-field">
+      <label for="add-password">Initial password</label>
+      <input
+        id="add-password"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        required
+        maxlength="256"
+      />
+    </div>
+    <div class="user-form-field">
+      <label for="add-role">Role</label>
+      <select id="add-role" formControlName="role" required>
+        <option value="View">View</option>
+        <option value="Admin">Admin</option>
+      </select>
+    </div>
+    @if (createError(); as error) {
+      <p class="user-form-error" role="alert">{{ error }}</p>
+    }
+    <div class="user-form-actions">
+      <button type="button" [disabled]="creatingUser()" (click)="addDialog.close()">Cancel</button>
+      <button class="user-form-submit" type="submit" [disabled]="creatingUser()">
+        {{ creatingUser() ? 'Adding…' : 'Add user' }}
+      </button>
+    </div>
+  </form>
+</dialog>
+<dialog
   #editDialog
-  class="edit-user-dialog"
+  class="user-form-dialog"
   aria-labelledby="edit-user-title"
   (cancel)="onDialogCancel($event, savingEdit())"
 >
   <button
-    class="edit-user-dismiss"
+    class="user-form-dismiss"
     type="button"
     aria-label="Close edit user dialog"
     [disabled]="savingEdit()"
@@ -118,7 +199,7 @@
   <h2 id="edit-user-title">Edit user</h2>
 
   <form [formGroup]="editForm" (ngSubmit)="saveEdit(editDialog)">
-    <div class="edit-user-field">
+    <div class="user-form-field">
       <label for="edit-username">User name</label>
       <input
         id="edit-username"
@@ -129,7 +210,7 @@
         autofocus
       />
     </div>
-    <div class="edit-user-field">
+    <div class="user-form-field">
       <label for="edit-first-name">First name</label>
       <input
         id="edit-first-name"
@@ -139,20 +220,20 @@
         maxlength="100"
       />
     </div>
-    <div class="edit-user-field">
+    <div class="user-form-field">
       <label for="edit-last-name">Last name</label>
       <input id="edit-last-name" type="text" formControlName="lastName" required maxlength="100" />
     </div>
-    <div class="edit-user-field">
+    <div class="user-form-field">
       <label for="edit-email">Email address</label>
       <input id="edit-email" type="email" formControlName="email" required maxlength="254" />
     </div>
     @if (editError(); as error) {
-      <p class="edit-user-error" role="alert">{{ error }}</p>
+      <p class="user-form-error" role="alert">{{ error }}</p>
     }
-    <div class="edit-user-actions">
+    <div class="user-form-actions">
       <button type="button" [disabled]="savingEdit()" (click)="editDialog.close()">Close</button>
-      <button class="edit-user-save" type="submit" [disabled]="savingEdit()">
+      <button class="user-form-submit" type="submit" [disabled]="savingEdit()">
         {{ savingEdit() ? 'Saving…' : 'Save' }}
       </button>
     </div>

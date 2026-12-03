@@ -1,29 +1,40 @@
 <aside class="message-board" aria-labelledby="message-board-title">
-    <div class="message-board-heading">
-        <h2 id="message-board-title">Message board</h2>
-        <button
-          class="message-board-close"
-          type="button"
-          aria-label="Close message board"
-          (click)="close()"
-        ></button>
-      </div>
+  <div class="message-board-heading">
+    <h2 id="message-board-title">Message board</h2>
+    <button
+      class="message-board-close"
+      type="button"
+      aria-label="Close message board"
+      (click)="close()"
+    ></button>
+  </div>
 
-    <div aria-live="polite" aria-relevant="additions">
-      @if (messages().length === 0) {
-        <p>No messages yet.</p>
-      } @else {
-        <ul class="message-list" role="list">
-          @for (message of messages(); track message.id) {
-            <li class="message-entry">
-              <span class="message-icon" aria-hidden="true"></span>
-              <span>{{ message.text }}</span>
-              <time [attr.datetime]="message.createdAt">
-                {{ message.createdAt | date: 'HH:mm' }}
-              </time>
-            </li>
-          }
-        </ul>
-      }
-    </div>
-  </aside>
+  <div aria-live="polite">
+    @if (activity.error()) {
+      <p>Could not load activity.</p>
+      <button class="message-board-retry" type="button" (click)="retry()">Retry</button>
+    } @else if (activity.isLoading()) {
+      <p>Loading activity…</p>
+    } @else if (activity.hasValue()) {
+      <ul class="message-list" role="list">
+        @for (message of activity.value(); track message.id) {
+          <li class="message-entry">
+            <span
+              class="message-icon"
+              [class.message-icon-user]="message.kind === 'user'"
+              [class.message-icon-info]="message.severity === 'info'"
+              [class.message-icon-warning]="message.severity === 'warning'"
+              aria-hidden="true"
+            ></span>
+            <span>{{ message.text }}</span>
+            <time [attr.datetime]="message.createdAt">
+              {{ message.createdAt | date: 'MMM d, HH:mm' }}
+            </time>
+          </li>
+        } @empty {
+          <li>No messages yet.</li>
+        }
+      </ul>
+    }
+  </div>
+</aside>

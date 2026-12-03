@@ -82,7 +82,7 @@
 
 .station-table {
   inline-size: 100%;
-  min-inline-size: 40rem;
+  min-inline-size: calc(18rem + var(--station-visible-columns, 5) * 5rem);
   border-collapse: collapse;
   font-size: 0.875rem;
   line-height: 1.5;
@@ -140,6 +140,41 @@
   block-size: 58px;
 }
 
+.station-table .station-expand-cell {
+  inline-size: 48px;
+  padding-inline: 8px;
+}
+
+.station-expand {
+  display: grid;
+  inline-size: 32px;
+  block-size: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.station-expand:hover,
+.station-expand[aria-expanded='true'] {
+  background: var(--color-canvas);
+}
+
+.station-expand[aria-expanded='true'] img {
+  transform: rotate(180deg);
+}
+
+.station-table .station-detail-row {
+  block-size: auto;
+  background: var(--color-canvas);
+}
+
+.station-detail-row td {
+  padding: 16px;
+}
+
 .station-table th:has(input[type='checkbox']),
 .station-table td:has(input[type='checkbox']) {
   inline-size: 48px;
@@ -156,6 +191,7 @@
 
 .station-search input:focus-visible,
 .station-table input:focus-visible,
+.station-expand:focus-visible,
 .station-sort-button:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;

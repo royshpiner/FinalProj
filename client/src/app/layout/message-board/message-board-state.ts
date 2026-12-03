@@ -1,15 +1,21 @@
+import { httpResource } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 
 interface BoardMessage {
   readonly id: string;
   readonly text: string;
   readonly createdAt: string;
+  readonly kind: 'station' | 'user';
+  readonly severity: 'success' | 'info' | 'warning';
 }
 
 @Injectable()
 export class MessageBoardState {
-  private readonly entries = signal<readonly BoardMessage[]>([]);
-  readonly messages = this.entries.asReadonly();
+  private readonly refreshVersion = signal(0);
+  readonly activity = httpResource<readonly BoardMessage[]>(() => {
+    this.refreshVersion();
+    return { url: '/api/activity', timeout: 15_000 };
+  });
   private readonly visibility = signal(true);
   readonly visible = this.visibility.asReadonly();
 
@@ -17,12 +23,8 @@ export class MessageBoardState {
     this.visibility.update((visible) => !visible);
   }
 
-  add(message: BoardMessage): void {
-    this.entries.update((entries) =>
-      entries.some((entry) => entry.id === message.id)
-        ? entries
-        : [message, ...entries],
-    );
+  refresh(): void {
+    this.refreshVersion.update((version) => version + 1);
   }
 
   hide(): void {

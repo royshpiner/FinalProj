@@ -1,9 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { interval, map } from 'rxjs';
+import { StationColumnPicker } from '../station-column-picker/station-column-picker';
+import { StationColumns } from '../station-columns';
 import { filterStations, MacSortDirection, sortStationsByMac, Station } from '../station';
+import { StationRowDetails } from '../station-row-details/station-row-details';
 import { StationsLayout } from '../stations-layout/stations-layout';
 
 interface ReleasedStation extends Station {
@@ -11,17 +14,25 @@ interface ReleasedStation extends Station {
 }
 
 @Component({
-  imports: [DatePipe, StationsLayout],
+  imports: [DatePipe, StationsLayout, StationColumnPicker, StationRowDetails],
   selector: 'app-released',
   styleUrl: './released.scss',
   templateUrl: './released.html',
 })
 export class Released {
+  protected readonly columns = inject(StationColumns);
   protected readonly stations = httpResource<ReleasedStation[]>(() => ({
     url: '/api/stations',
     params: { status: 'released' },
     timeout: 15_000,
   }));
+  protected readonly expandedStationId = linkedSignal<ReleasedStation[], string | null>({
+    source: () => (this.stations.hasValue() ? this.stations.value() : []),
+    computation: (stations, previous) => {
+      const id = previous?.value ?? null;
+      return stations.some((station) => station.id === id) ? id : null;
+    },
+  });
   private readonly now = toSignal(interval(1_000).pipe(map(() => Date.now())), {
     initialValue: Date.now(),
   });

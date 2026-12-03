@@ -38,10 +38,24 @@ describe('Stations release journey verification', () => {
     await router.navigateByUrl('/stations/blocked');
     TestBed.tick();
     http.expectOne({ method: 'GET', url: '/api/stations' }).flush([station]);
+    http.expectOne({ method: 'GET', url: '/api/activity' }).flush([]);
     await harness.fixture.whenStable();
 
     page.querySelector<HTMLInputElement>('tbody input[type="checkbox"]')!.click();
     await harness.fixture.whenStable();
+    const switchOption = Array.from(page.querySelectorAll('app-station-column-picker label')).find(
+      (label) => label.textContent?.trim() === 'Switch',
+    );
+    switchOption?.querySelector('input')?.click();
+    await harness.fixture.whenStable();
+    expect(page.querySelector('thead')?.textContent).not.toContain('Switch');
+    expect(page.querySelector<HTMLInputElement>('tbody input[type="checkbox"]')?.checked).toBe(true);
+    const blockedDetails = page.querySelector<HTMLButtonElement>('.station-expand')!;
+    blockedDetails.click();
+    await harness.fixture.whenStable();
+    expect(blockedDetails.getAttribute('aria-expanded')).toBe('true');
+    expect(page.querySelector('.station-detail-row')?.textContent).toContain(station.switchName);
+    expect(page.querySelector<HTMLInputElement>('tbody input[type="checkbox"]')?.checked).toBe(true);
     const releaseButton = Array.from(page.querySelectorAll<HTMLButtonElement>('button')).find(
       (button) => button.textContent?.trim() === '1 hour',
     );
@@ -58,8 +72,19 @@ describe('Stations release journey verification', () => {
     }]);
     TestBed.tick();
     http.expectOne({ method: 'GET', url: '/api/stations' }).flush([]);
+    http.expectOne({ method: 'GET', url: '/api/activity' }).flush([
+      {
+        id: `release:${release.request.body.requestId}`,
+        createdAt: new Date(now).toISOString(),
+        kind: 'station',
+        severity: 'success',
+        text: '1 station temporarily released.',
+      },
+    ]);
     await harness.fixture.whenStable();
     expect(page.querySelector('tbody')?.textContent).toContain('No blocked stations.');
+    expect(page.querySelector<HTMLTableCellElement>('tbody td')?.colSpan).toBe(7);
+    expect(page.querySelector('.station-detail-row')).toBeNull();
     expect(page.querySelector('.message-entry')?.textContent).toContain('1 station temporarily released.');
 
     await router.navigateByUrl('/stations/released');
@@ -69,8 +94,13 @@ describe('Stations release journey verification', () => {
     ]);
     await harness.fixture.whenStable();
     expect(page.querySelector('tbody')?.textContent).toContain(station.ipAddress);
+    expect(page.querySelector('thead')?.textContent).not.toContain('Switch');
+    expect(page.querySelector('tbody')?.textContent).not.toContain(station.switchName);
     expect(page.querySelector('.release-time')?.textContent?.trim()).toMatch(/^\d{2}:\d{2}:\d{2}$/);
     expect(page.querySelector('.message-entry')?.textContent).toContain('1 station temporarily released.');
+    page.querySelector<HTMLButtonElement>('.station-expand')!.click();
+    await harness.fixture.whenStable();
+    expect(page.querySelector('.station-detail-row time')?.getAttribute('datetime')).toBe(expiresAt);
     const refreshButton = Array.from(
       page.querySelectorAll<HTMLButtonElement>('button'),
     ).find((button) => button.textContent?.trim() === 'Refresh');
@@ -90,6 +120,7 @@ describe('Stations release journey verification', () => {
 
     expect(page.querySelector('tbody')?.textContent)
       .toContain('No temporarily released stations.');
+    expect(page.querySelector('.station-detail-row')).toBeNull();
 
     await router.navigateByUrl('/stations/blocked');
 

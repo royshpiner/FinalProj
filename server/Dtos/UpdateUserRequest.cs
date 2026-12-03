@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Dashop.Api.Dtos;
 
-public sealed class UpdateUserRequest
+public class UpdateUserRequest
 {
     [Required, StringLength(80)]
     public string Username { get; init; } = string.Empty;

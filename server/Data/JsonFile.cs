@@ -2,24 +2,24 @@ using System.Text.Json;
 
 namespace Dashop.Api.Data;
 
-internal static class JsonArrayFile
+internal static class JsonFile
 {
-    private static readonly JsonSerializerOptions JsonOptions =
+    internal static readonly JsonSerializerOptions Options =
         new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
-    public static async Task<T[]> ReadAsync<T>(
-        string path, CancellationToken cancellationToken = default)
+    public static async Task<T> ReadAsync<T>(
+        string path, CancellationToken cancellationToken = default) where T : class
     {
         await using var stream = new FileStream(
             path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
             bufferSize: 4096, useAsync: true);
 
-        return await JsonSerializer.DeserializeAsync<T[]>(stream, JsonOptions, cancellationToken)
-            ?? throw new InvalidDataException($"{Path.GetFileName(path)} must contain a JSON array.");
+        return await JsonSerializer.DeserializeAsync<T>(stream, Options, cancellationToken)
+            ?? throw new InvalidDataException($"{Path.GetFileName(path)} must contain a JSON value.");
     }
 
-    public static async Task<T[]> ReadIfExistsAsync<T>(
-        string path, CancellationToken cancellationToken = default)
+    public static async Task<T?> ReadIfExistsAsync<T>(
+        string path, CancellationToken cancellationToken = default) where T : class
     {
         try
         {
@@ -27,12 +27,12 @@ internal static class JsonArrayFile
         }
         catch (FileNotFoundException)
         {
-            return [];
+            return null;
         }
     }
 
     public static async Task WriteAsync<T>(
-        string path, T[] values, CancellationToken cancellationToken = default)
+        string path, T value, CancellationToken cancellationToken = default)
     {
         var tempPath = $"{path}.{Guid.NewGuid():N}.tmp";
 
@@ -42,7 +42,7 @@ internal static class JsonArrayFile
                 tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
                 bufferSize: 4096, useAsync: true))
             {
-                await JsonSerializer.SerializeAsync(stream, values, JsonOptions, cancellationToken);
+                await JsonSerializer.SerializeAsync(stream, value, Options, cancellationToken);
             }
 
             cancellationToken.ThrowIfCancellationRequested();

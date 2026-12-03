@@ -15,6 +15,7 @@
           (input)="searchTerm.set(stationSearch.value)"
         />
       </div>
+      <app-station-column-picker />
     </div>
 
     @if (releaseError()) {
@@ -25,7 +26,11 @@
       <p class="station-message" role="alert">Could not load stations.</p>
     } @else if (stations.hasValue()) {
       <div class="station-table-scroll">
-        <table class="station-table" aria-label="Blocked Endpoints">
+        <table
+          class="station-table"
+          aria-label="Blocked Endpoints"
+          [style.--station-visible-columns]="columns.visible().length"
+        >
           <thead>
             <tr>
               <th scope="col">
@@ -39,20 +44,21 @@
                   (change)="setStationsSelected(visibleStationIds(), selectVisible.checked)"
                 />
               </th>
+              <th class="station-expand-cell" scope="col" aria-label="Station details"></th>
               <th scope="col" [attr.aria-sort]="macSortDirection()">
                 <button class="station-sort-button" type="button" (click)="toggleMacSort()">
                   MAC address
                 </button>
               </th>
-              <th scope="col">IP address</th>
-              <th scope="col">Switch</th>
-              <th scope="col">Port</th>
-              <th scope="col">Operating system</th>
-              <th scope="col">Block type</th>
+              @for (column of columns.visible(); track column.key) {
+                <th scope="col">{{ column.label }}</th>
+              }
             </tr>
           </thead>
           <tbody>
             @for (station of sortedStations(); track station.id) {
+              @let expanded = expandedStationId() === station.id;
+              @let detailsId = 'blocked-details-' + station.id;
               <tr>
                 <td>
                   <input
@@ -63,16 +69,33 @@
                     (change)="setStationsSelected([station.id], stationCheckbox.checked)"
                   />
                 </td>
+                <td class="station-expand-cell">
+                  <button
+                    class="station-expand"
+                    type="button"
+                    [attr.aria-label]="'Details for station ' + station.macAddress"
+                    [attr.aria-expanded]="expanded"
+                    [attr.aria-controls]="expanded ? detailsId : null"
+                    (click)="expandedStationId.set(expanded ? null : station.id)"
+                  >
+                    <img src="/images/stations/chevron-down.svg" width="24" height="24" alt="" />
+                  </button>
+                </td>
                 <td>{{ station.macAddress }}</td>
-                <td>{{ station.ipAddress }}</td>
-                <td>{{ station.switchName }}</td>
-                <td>{{ station.switchPort }}</td>
-                <td>{{ station.operatingSystem }}</td>
-                <td>{{ station.blockType }}</td>
+                @for (column of columns.visible(); track column.key) {
+                  <td>{{ station[column.key] }}</td>
+                }
               </tr>
+              @if (expanded) {
+                <tr class="station-detail-row" [id]="detailsId">
+                  <td [attr.colspan]="columns.visible().length + 3">
+                    <app-station-row-details [station]="station" />
+                  </td>
+                </tr>
+              }
             } @empty {
               <tr>
-                <td colspan="7">No blocked stations.</td>
+                <td [attr.colspan]="columns.visible().length + 3">No blocked stations.</td>
               </tr>
             }
           </tbody>
