@@ -8,7 +8,7 @@ Follow the [local development guide](client/README.md) for the .NET development 
 
 ## System notifications assignment
 
-The notification assignment will add a screen within the DASHOP dashboard. An administrator will enter a title, message body, and severity. The API will publish the event through Kafka. A background worker in the API will read it and store it in a Redis list limited to the latest 20. **Show Messages** will load that list through the API.
+In the DASHOP dashboard, an administrator can open **Admin → Notifications**, enter a title, message body, and severity, and select **Send**. The API publishes the event through Kafka. A background worker saves it in a Redis list limited to the latest 20. **Show Messages** loads that list through the API and displays the title, message, severity, sender, and creation time.
 
 ```text
 Send
@@ -21,7 +21,7 @@ Show Messages
 
 A successful POST and display in the table are separate checkpoints. A GET run immediately after POST can finish before the worker saves the notification. Kafka UI provides a view of the records published to the broker.
 
-Stages 1–3 are complete. An Admin notification submitted through Swagger was consumed from `admin-notifications`, saved in Redis, and returned by `GET /api/notifications`. The current work is Stage 4, adding the notifications screen to the Angular dashboard. [Stage 4 walkthrough](docs/assignment.md#4-angular-notification-screen) · [All six stages](docs/assignment.md#implementation-stages) · [Progress log](docs/progress.md)
+Stages 1–4 are complete. A notification submitted from Angular appeared in the table after selecting **Show Messages**. The current work is Stage 5, packaging the API and Angular app in the Compose stack. [Stage 5 walkthrough](docs/assignment.md#5-full-compose-stack) · [All six stages](docs/assignment.md#implementation-stages) · [Progress log](docs/progress.md)
 
 ## Run the Compose stack
 

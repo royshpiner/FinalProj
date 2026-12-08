@@ -1,0 +1,88 @@
+<h1>Notifications</h1>
+
+<div class="notifications-content" [class.board-hidden]="!boardVisible()">
+  <div class="notifications-workspace">
+    <form [formGroup]="form" (ngSubmit)="send()">
+      <label>
+        Title
+        <input type="text" formControlName="title" required dir="auto" />
+      </label>
+
+      <label>
+        Message
+        <textarea formControlName="body" rows="4" required dir="auto"></textarea>
+      </label>
+
+      <label>
+        Severity
+        <select formControlName="severity">
+          <option value="Info">Info</option>
+          <option value="Warning">Warning</option>
+          <option value="Critical">Critical</option>
+        </select>
+      </label>
+
+      <button type="submit" [disabled]="sending()">
+        {{ sending() ? 'Sending…' : 'Send' }}
+      </button>
+
+      @if (sentTitle(); as title) {
+        <p role="status">
+          Sent “<bdi>{{ title }}</bdi
+          >”.
+        </p>
+      }
+
+      @if (sendError(); as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+    </form>
+
+    <section
+      class="messages"
+      aria-label="Recent notifications"
+      [attr.aria-busy]="loadingMessages()"
+    >
+      <button type="button" [disabled]="loadingMessages()" (click)="showMessages()">
+        {{ loadingMessages() ? 'Loading…' : 'Show Messages' }}
+      </button>
+
+      @if (loadError(); as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+
+      @if (messages(); as loadedMessages) {
+        @if (loadedMessages.length) {
+          <div class="messages-scroll" tabindex="0" role="region" aria-label="Notifications table">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Title</th>
+                  <th scope="col">Message</th>
+                  <th scope="col">Severity</th>
+                  <th scope="col">Sent by</th>
+                  <th scope="col">Created at</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (message of loadedMessages; track message.id) {
+                  <tr>
+                    <td dir="auto">{{ message.title }}</td>
+                    <td class="message-body" dir="auto">{{ message.body }}</td>
+                    <td>{{ message.severity }}</td>
+                    <td dir="auto">{{ message.sentBy }}</td>
+                    <td>{{ message.createdAt | date: 'medium' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p role="status">No notifications yet.</p>
+        }
+      }
+    </section>
+  </div>
+
+  <app-message-board id="dashboard-message-board" [hidden]="!boardVisible()" />
+</div>

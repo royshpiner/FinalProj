@@ -1,0 +1,109 @@
+h1 {
+  margin: 0 0 24px;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.notifications-content,
+.notifications-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+}
+
+.notifications-content {
+  align-items: start;
+}
+
+@media (min-width: 72rem) {
+  .notifications-content:not(.board-hidden) {
+    grid-template-columns: minmax(0, 1fr) clamp(16rem, 23vw, 27.125rem);
+  }
+}
+
+form,
+.messages {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  background: var(--color-surface);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+form {
+  max-inline-size: 36rem;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+}
+
+input,
+textarea,
+select {
+  min-inline-size: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 4px;
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  justify-self: start;
+  padding: 8px 24px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--color-brand);
+  color: var(--color-surface);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+p {
+  margin: 0;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.messages-scroll {
+  overflow-x: auto;
+}
+
+table {
+  inline-size: 100%;
+  min-inline-size: 38rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--color-divider);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+.message-body {
+  white-space: pre-wrap;
+}

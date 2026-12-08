@@ -11,18 +11,16 @@ export const routes: Routes = [
     title: 'Log in | DASHOP',
     canActivate: [
       () =>
-        inject(AuthApi).currentUser()
-          ? inject(Router).createUrlTree(['/stations/blocked'])
-          : true,
+        inject(AuthApi).currentUser() ? inject(Router).createUrlTree(['/stations/blocked']) : true,
     ],
-    loadComponent: () =>
-      import('./features/auth/login/login').then(({ Login }) => Login),
+    loadComponent: () => import('./features/auth/login/login').then(({ Login }) => Login),
   },
   {
     path: '',
     loadComponent: () =>
-      import('./layout/dashboard-shell/dashboard-shell')
-        .then(({ DashboardShell }) => DashboardShell),
+      import('./layout/dashboard-shell/dashboard-shell').then(
+        ({ DashboardShell }) => DashboardShell,
+      ),
     canActivateChild: [authGuard],
     children: [
       {
@@ -33,15 +31,13 @@ export const routes: Routes = [
             path: 'blocked',
             title: 'Blocked Endpoints | DASHOP',
             loadComponent: () =>
-              import('./features/stations/blocked/blocked')
-                .then(({ Blocked }) => Blocked),
+              import('./features/stations/blocked/blocked').then(({ Blocked }) => Blocked),
           },
           {
             path: 'released',
             title: 'Temporarily Released Endpoints | DASHOP',
             loadComponent: () =>
-              import('./features/stations/released/released')
-                .then(({ Released }) => Released),
+              import('./features/stations/released/released').then(({ Released }) => Released),
           },
         ],
       },
@@ -57,9 +53,16 @@ export const routes: Routes = [
             path: 'users',
             title: 'Users | DASHOP',
             canActivate: [adminGuard],
+            loadComponent: () => import('./features/admin/users/users').then(({ Users }) => Users),
+          },
+          {
+            path: 'notifications',
+            title: 'Notifications | DASHOP',
+            canActivate: [adminGuard],
             loadComponent: () =>
-              import('./features/admin/users/users')
-                .then(({ Users }) => Users),
+              import('./features/admin/notifications/notifications').then(
+                ({ Notifications }) => Notifications,
+              ),
           },
         ],
       },
