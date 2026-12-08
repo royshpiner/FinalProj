@@ -9,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using Confluent.Kafka;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -69,6 +70,20 @@ builder.Services.AddSingleton<IProducer<Null, string>>(services =>
 });
 
 builder.Services.AddSingleton<NotificationProducer>();
+
+builder.Services.AddSingleton<IConnectionMultiplexer>(services =>
+{
+    var configuration = services.GetRequiredService<IConfiguration>();
+    var connectionString = configuration.GetConnectionString("Redis")
+        ?? throw new InvalidOperationException("Set ConnectionStrings:Redis.");
+
+    var options = ConfigurationOptions.Parse(connectionString);
+    options.AbortOnConnectFail = false;
+
+    return ConnectionMultiplexer.Connect(options);
+});
+builder.Services.AddSingleton<NotificationStore>();
+builder.Services.AddHostedService<NotificationConsumer>();
 
 var encodedSigningKey = builder.Configuration["AppSettings:Token"]
     ?? throw new InvalidOperationException("Set AppSettings:Token in .NET User Secrets.");

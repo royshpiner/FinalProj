@@ -4,7 +4,7 @@ using Dashop.Api.Dtos;
 using Dashop.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
+using StackExchange.Redis;
 namespace Dashop.Api.Controllers;
 
 [ApiController]
@@ -12,8 +12,26 @@ namespace Dashop.Api.Controllers;
 [Route("api/notifications")]
 public sealed class NotificationsController(
     NotificationProducer producer,
+    NotificationStore store,
     ILogger<NotificationsController> logger) : ControllerBase
 {
+
+    [HttpGet]
+    public async Task<ActionResult<NotificationEvent[]>> Get()
+    {
+        try
+        {
+            return Ok(await store.ReadRecentAsync());
+        }
+        catch (RedisException exception)
+        {
+            logger.LogError(exception, "Failed to read recent notifications from Redis.");
+            return Problem(
+                title: "Redis could not return recent notifications.",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+    }
+
     [HttpPost]
     [ProducesResponseType<NotificationEvent>(StatusCodes.Status202Accepted)]
     public async Task<ActionResult<NotificationEvent>> Create(

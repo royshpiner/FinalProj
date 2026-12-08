@@ -4,15 +4,15 @@ Update this log when a working session produces evidence, a decision, a blocker,
 
 ## Current checkpoint
 
-**Stage 3 is ready to begin in `FinalProj`.** Stage 2 passed when Roy verified the Swagger submission in Kafka UI. A direct Kafka read confirmed `Stage 2 Swagger smoke test` with all six fields on `admin-notifications`, partition `0`, offset `1`. The first Stage 3 step is to add the `StackExchange.Redis` client to the API and verify the build. Follow the [Stage 3 walkthrough](assignment.md#3-consumer-and-redis).
+**Stage 4 is ready to begin in `FinalProj`.** Stage 3 passed when a notification sent through Swagger POST appeared in GET. Kafka and Redis held the same notification ID, and the Kafka consumer group reported zero lag. The first Stage 4 step is to add the Angular notification types and API calls within `client/`. Follow the [Stage 4 walkthrough](assignment.md#4-angular-notification-screen).
 
 The existing DASHOP app is the baseline for this work. Angular 22 is in `client/`, the .NET 11 API is in `server/`, and Git's `origin` is [royshpiner/FinalProj](https://github.com/royshpiner/FinalProj). Before the documentation handoff, the local branch was `main` at `6bf9a42` with a clean Git status. The repository root had no Compose file, and the notifications stages are pending.
 
 | Stage | Status | Evidence or commit |
 | --- | --- | --- |
 | 1. Docker infrastructure | Complete | Compose validated, three services running, Redis `PONG`, and CLI message visible in Kafka UI on partition `0`, offset `0`. Commit `d4cd426`. |
-| 2. API producer | Complete | Swagger notification visible in Kafka UI. Direct Kafka read confirmed all six fields on partition `0`, offset `1`. Commit `Add notification publishing to Kafka`. |
-| 3. Consumer and Redis | Pending | POSTed notification returned by GET, then working commit |
+| 2. API producer | Complete | Swagger notification visible in Kafka UI. Direct Kafka read confirmed all six fields on partition `0`, offset `1`. Commit `a3ece81` (`Add notification publishing to Kafka`). |
+| 3. Consumer and Redis | Complete | Swagger POST returned through GET. Kafka partition `0`, offset `2`, matched the newest Redis entry. Group next offset `3`, lag `0`. Commit `Consume Kafka notifications into Redis`. |
 | 4. Angular notifications screen | Pending | Send and show from the existing DASHOP app, then working commit |
 | 5. Full Compose stack | Pending | Fresh clone runs and passes the flow with `docker compose up --build`, then working commit |
 | 6. Restart experiment | Pending | Three CLI messages tested, observations and explanation in README, then working commit |
@@ -38,3 +38,8 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 - Roy added `Swashbuckle.AspNetCore.SwaggerUI` 11.0.1 and mounted Swagger UI in Development. `https://localhost:7043/swagger/index.html` returned HTTP 200, and the OpenAPI document listed `POST /api/notifications`. The document still needs to describe bearer authorization for protected requests.
 - Roy added the OpenAPI bearer scheme and operation requirements. The running `/openapi/v1.json` reports a bearer requirement for `POST /api/notifications` and no security requirement for `POST /api/auth/login`. Kafka UI confirmed the `admin-notifications` topic is available for the submission check.
 - Roy confirmed the Swagger submission appeared in Kafka UI. `kafka-get-offsets.sh` showed the next offset was `2` for partition `0`. A direct consumer read of offset `1` confirmed the matching sample title, body, and severity, a populated sender, and the six required event fields. The Stage 2 acceptance check passed.
+- Stage 2 was committed as `a3ece81` and verified on `origin/main`. Roy added `StackExchange.Redis` 3.5.0 to `server/Dashop.Api.csproj`. `dotnet build --no-restore` from `server/` passed with zero warnings and errors.
+- Roy set `ConnectionStrings:Redis` to `localhost:6379` in Development and registered a shared `IConnectionMultiplexer`. `dotnet build --no-restore` passed with zero warnings and errors. `redis-cli TYPE dashop:notifications` returned `none`, so an empty list is expected for the first GET check. The planned read path uses the existing notifications controller's Admin authorization.
+- Roy added `NotificationStore` and verified that the authorized GET in Swagger returned `200 OK` with `[]`. The running OpenAPI document listed the GET with bearer authorization, and `redis-cli LLEN dashop:notifications` returned `0`. The worker will populate the same list through a bounded write.
+- Roy added the bounded write to `NotificationStore`. It queues removal of identical values, prepend, and trim to 20 in one Redis transaction. `dotnet build --no-restore` passed with zero warnings and errors. The worker is planned to use the fixed group ID `dashop-notifications` and commit each valid record after Redis saves it.
+- Roy added and registered `NotificationConsumer` and confirmed the Swagger POST appeared in GET. `redis-cli LRANGE dashop:notifications 0 19` showed three entries, with `Stage 3 Redis smoke test` first. A Kafka read of partition `0`, offset `2`, matched the Redis event ID. `kafka-consumer-groups.sh --describe --group dashop-notifications` reported current and log-end offsets of `3`, with lag `0`.

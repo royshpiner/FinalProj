@@ -21,7 +21,7 @@ Show Messages
 
 A successful POST and display in the table are separate checkpoints. A GET run immediately after POST can finish before the worker saves the notification. Kafka UI provides a view of the records published to the broker.
 
-Stages 1 and 2 are complete. An Admin notification submitted through Swagger appeared in Kafka UI on `admin-notifications`. The current work is Stage 3, adding the background consumer and Redis read path. [Stage 3 walkthrough](docs/assignment.md#3-consumer-and-redis) · [All six stages](docs/assignment.md#implementation-stages) · [Progress log](docs/progress.md)
+Stages 1–3 are complete. An Admin notification submitted through Swagger was consumed from `admin-notifications`, saved in Redis, and returned by `GET /api/notifications`. The current work is Stage 4, adding the notifications screen to the Angular dashboard. [Stage 4 walkthrough](docs/assignment.md#4-angular-notification-screen) · [All six stages](docs/assignment.md#implementation-stages) · [Progress log](docs/progress.md)
 
 ## Run the Compose stack
 
