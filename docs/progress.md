@@ -4,14 +4,14 @@ Update this log when a working session produces evidence, a decision, a blocker,
 
 ## Current checkpoint
 
-**Stage 1 acceptance passed in `FinalProj`.** Roy saw the CLI-produced `Stage 1 CLI smoke test` in Kafka UI. A direct Kafka read confirmed the same record on `admin-notifications`, partition `0`, offset `0`. Record the working commit before starting Stage 2. Follow the [Stage 1 walkthrough](assignment.md#1-docker-infrastructure).
+**Stage 3 is ready to begin in `FinalProj`.** Stage 2 passed when Roy verified the Swagger submission in Kafka UI. A direct Kafka read confirmed `Stage 2 Swagger smoke test` with all six fields on `admin-notifications`, partition `0`, offset `1`. The first Stage 3 step is to add the `StackExchange.Redis` client to the API and verify the build. Follow the [Stage 3 walkthrough](assignment.md#3-consumer-and-redis).
 
 The existing DASHOP app is the baseline for this work. Angular 22 is in `client/`, the .NET 11 API is in `server/`, and Git's `origin` is [royshpiner/FinalProj](https://github.com/royshpiner/FinalProj). Before the documentation handoff, the local branch was `main` at `6bf9a42` with a clean Git status. The repository root had no Compose file, and the notifications stages are pending.
 
 | Stage | Status | Evidence or commit |
 | --- | --- | --- |
-| 1. Docker infrastructure | Acceptance passed | Compose validated, three services running, Redis `PONG`, and CLI message visible in Kafka UI on partition `0`, offset `0`. Working commit pending. |
-| 2. API producer | Pending | Swagger POST in Kafka UI, then working commit |
+| 1. Docker infrastructure | Complete | Compose validated, three services running, Redis `PONG`, and CLI message visible in Kafka UI on partition `0`, offset `0`. Commit `d4cd426`. |
+| 2. API producer | Complete | Swagger notification visible in Kafka UI. Direct Kafka read confirmed all six fields on partition `0`, offset `1`. Commit `Add notification publishing to Kafka`. |
 | 3. Consumer and Redis | Pending | POSTed notification returned by GET, then working commit |
 | 4. Angular notifications screen | Pending | Send and show from the existing DASHOP app, then working commit |
 | 5. Full Compose stack | Pending | Fresh clone runs and passes the flow with `docker compose up --build`, then working commit |
@@ -30,3 +30,11 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 - Roy reported **Could not open compose project** in Docker Desktop. `docker compose ps --all` showed all three containers running, and `docker compose ls` associated `finalproj` with the root Compose file. `docker compose exec -T redis redis-cli ping` returned `PONG`. Kafka UI at `http://localhost:8080/api/clusters` returned HTTP 200 and reported `local` online with one broker. The Kafka CLI could list topics and `admin-notifications` was absent. The cause of the Desktop project-view error remains unverified.
 - Roy reported topic creation complete. `kafka-topics.sh --bootstrap-server kafka:29092 --describe --topic admin-notifications` confirmed one partition and replication factor `1`. Kafka UI's topic endpoint returned the same metadata. The CLI message check is next.
 - Roy confirmed the CLI-produced message appeared in Kafka UI. `kafka-get-offsets.sh` showed the next offset was `1` for partition `0`. `kafka-console-consumer.sh` read offset `0` from that partition and confirmed the sample title and ID. The Stage 1 acceptance check passed. Git still showed `docker-compose.yml` as untracked.
+- Roy committed Stage 1. `git log -- docker-compose.yml` confirmed `d4cd426` (`Initialize docker`). Checked `server/Dashop.Api.csproj` and confirmed that adding `Confluent.Kafka` is still pending.
+- Roy added `Confluent.Kafka` 2.16.0 to `server/Dashop.Api.csproj`. `dotnet build` from `server/` restored packages and built successfully with zero warnings and errors after NuGet access was available.
+- Roy configured `Kafka:BootstrapServers` as `localhost:9092` in Development and registered a shared `IProducer<Null, string>`. Both appsettings files parsed as JSON, and `dotnet build --no-restore` passed with zero warnings and errors. The editor reported that remote JSON schema downloads were disabled. Kafka delivery from the API remains pending the POST endpoint.
+- Roy added the six-field `NotificationEvent` and the registered `NotificationProducer`. The publisher targets `admin-notifications`, serializes the value with web JSON defaults, and awaits Kafka delivery. `dotnet build --no-restore` passed with zero warnings and errors. No HTTP endpoint calls the publisher yet.
+- Roy added the request DTO and Admin-only `POST /api/notifications`. The API built with zero warnings and errors. The running API returned an OpenAPI 3.2.0 document at `https://localhost:7043/openapi/v1.json` listing the POST and its `202` response. Swagger submission and Kafka delivery from the API remain unverified.
+- Roy added `Swashbuckle.AspNetCore.SwaggerUI` 11.0.1 and mounted Swagger UI in Development. `https://localhost:7043/swagger/index.html` returned HTTP 200, and the OpenAPI document listed `POST /api/notifications`. The document still needs to describe bearer authorization for protected requests.
+- Roy added the OpenAPI bearer scheme and operation requirements. The running `/openapi/v1.json` reports a bearer requirement for `POST /api/notifications` and no security requirement for `POST /api/auth/login`. Kafka UI confirmed the `admin-notifications` topic is available for the submission check.
+- Roy confirmed the Swagger submission appeared in Kafka UI. `kafka-get-offsets.sh` showed the next offset was `2` for partition `0`. A direct consumer read of offset `1` confirmed the matching sample title, body, and severity, a populated sender, and the six required event fields. The Stage 2 acceptance check passed.

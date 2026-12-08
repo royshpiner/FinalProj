@@ -6,6 +6,9 @@ using Dashop.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
+using Confluent.Kafka;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +17,58 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<JsonUserStore>();
 builder.Services.AddSingleton<JsonStationStore>();
 builder.Services.AddScoped<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    const string bearerScheme = JwtBearerDefaults.AuthenticationScheme;
+
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??=
+            new Dictionary<string, IOpenApiSecurityScheme>();
+
+        document.Components.SecuritySchemes[bearerScheme] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT"
+        };
+
+        return Task.CompletedTask;
+    });
+
+    options.AddOperationTransformer((operation, context, _) =>
+    {
+        var metadata = context.Description.ActionDescriptor.EndpointMetadata;
+        var requiresAuthorization = metadata.OfType<IAuthorizeData>().Any();
+        var allowsAnonymous = metadata.OfType<IAllowAnonymous>().Any();
+
+        if (requiresAuthorization && !allowsAnonymous)
+        {
+            operation.Security ??= [];
+            operation.Security.Add(new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference(bearerScheme, context.Document)] = []
+            });
+        }
+
+        return Task.CompletedTask;
+    });
+});
+
+builder.Services.AddSingleton<IProducer<Null, string>>(services =>
+{
+    var configuration = services.GetRequiredService<IConfiguration>();
+    var producerConfig = new ProducerConfig
+    {
+        BootstrapServers = configuration["Kafka:BootstrapServers"]
+            ?? throw new InvalidOperationException("Set Kafka:BootstrapServers.")
+    };
+
+    return new ProducerBuilder<Null, string>(producerConfig).Build();
+});
+
+builder.Services.AddSingleton<NotificationProducer>();
 
 var encodedSigningKey = builder.Configuration["AppSettings:Token"]
     ?? throw new InvalidOperationException("Set AppSettings:Token in .NET User Secrets.");
@@ -124,6 +178,11 @@ if (app.Configuration.GetValue<bool>("SeedDemoUsers"))
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "DASHOP API");
+    });
 }
 else
 {
