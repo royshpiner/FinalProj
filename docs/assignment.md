@@ -149,9 +149,31 @@ The expected behavior is that records accepted by Kafka while the API is down be
 
 ## Optional SignalR and replica scaling
 
-After Stage 6, the SignalR exercise adds an ASP.NET Core Hub. After saving a notification to Redis, the consumer broadcasts it to connected clients through `IHubContext`. In the Angular app, a service using `@microsoft/signalr` receives the broadcast and a toast on the main screen displays it. Use a color for each severity, dismiss `Info` after five seconds, and keep `Critical` visible until a user dismisses it. The assignment leaves `Warning` dismissal behavior open. Verify with two browsers by sending in one and seeing the toast in the other.
+### Assignment requirements
 
-The optional follow-up runs `docker compose up --scale api=2`, observes messages and toasts, and asks for a fix and an explanation in the README. Check for a fixed host-port binding conflict, how the same consumer group assigns partitions, and whether broadcasts reach clients attached to both API replicas. A Redis SignalR backplane is one available approach to cross-replica broadcasts if the experiment exposes that gap. [Microsoft SignalR Redis backplane](https://learn.microsoft.com/en-us/aspnet/core/signalr/redis-backplane?view=aspnetcore-10.0)
+When an Admin sends a notification, people with the main screen open should see a toast automatically. Add an ASP.NET Core SignalR Hub and broadcast from the Kafka worker through `IHubContext` after saving the notification to Redis. In Angular, use `@microsoft/signalr` in a service and render the toast on the main screen. Use a color for each severity, dismiss `Info` after five seconds, and keep `Critical` visible until the user dismisses it. Warning dismissal is open for a decision when building the toast. The acceptance check uses two browsers. Send from one and confirm the toast appears in the other without clicking **Show Messages**. [Assignment PDF, page 4](<משימה_ Docker, Kafka ו-Redis – הנחיות (1).pdf#page=4>)
+
+### Planned DASHOP steps
+
+Use the existing `DashboardShell` for the toast so a signed-in Admin or Viewer can receive it while on Stations or another dashboard screen. Admins send from the existing Notifications form. The proposed hub route is `/api/hubs/notifications`, with a `NotificationReceived` event containing the ID, title, body, and severity.
+
+| Step | Files or component | Check |
+| --- | --- | --- |
+| 1. Set up an authenticated hub | Register and map a hub in `server/Program.cs`. Use the existing DASHOP browser session for signed-in recipients. | An authenticated negotiation request succeeds and an anonymous one returns `401`. |
+| 2. Connect the dashboard | Use `@microsoft/signalr` in an Angular service tied to `DashboardShell`. Enable WebSocket forwarding for the hub in `client/proxy.conf.json` and `client/nginx.conf`. Start the connection with the authenticated dashboard and stop it when leaving or signing out. | Confirm a working WebSocket connection in the browser through Compose. Check that navigation within the dashboard keeps one connection. |
+| 3. Broadcast and display the toast | Use `IHubContext` in `NotificationConsumer` after `NotificationStore.PrependAsync` succeeds. Add the toast to the shared dashboard and implement the severity colors and dismissal timing. | Send as Admin in one browser and leave the other on Stations as a Viewer. Verify the live toast, five-second Info dismissal, persistent Critical with a close button, and the same message in **Show Messages**. |
+
+SignalR makes its own HTTP requests, so the Angular client should pass `X-Dashop-Session: 1` on its HTTP negotiation request to match DASHOP's existing JWT cookie handling. The same-origin WebSocket handshake is a GET and can carry the session cookie. nginx needs to forward the WebSocket upgrade headers to the API. [SignalR client options](https://learn.microsoft.com/en-us/aspnet/core/signalr/configuration?view=aspnetcore-11.0) · [SignalR authentication](https://learn.microsoft.com/en-us/aspnet/core/signalr/authn-and-authz?view=aspnetcore-11.0) · [nginx WebSocket proxying](https://nginx.org/en/docs/http/websocket.html)
+
+Commit Kafka progress after storage succeeds. Treat toast delivery as best-effort and log a broadcast failure so the worker can continue processing saved messages. Verify **Show Messages** retrieves the saved event after a browser reconnects. [Microsoft `IHubContext` guide](https://learn.microsoft.com/en-us/aspnet/core/signalr/hubcontext?view=aspnetcore-11.0)
+
+### Optional two-replica experiment
+
+After verifying the single-replica toast, run the assignment's `docker compose up --scale api=2` experiment, observe message and toast behavior, fix the issue, and record the actual result and explanation in the README. Use the initialized Compose data volume so both API replicas can read the same signing key.
+
+1. Check startup with the current fixed API host binding `127.0.0.1:5000:8080`. Two replicas would need the same host port. A scaling configuration can route browsers through nginx and let each API container listen on its own internal port `8080`.
+2. Check the `dashop-notifications` group and Redis. With one Kafka partition, one group member is assigned that partition. Each browser can load notifications from the shared Redis list. Verify which replica holds each browser connection before comparing toast delivery.
+3. Check live delivery across the two replicas. SignalR connections belong to their hosting instance. If the broadcast reaches only that instance's clients, test the existing Redis service as a SignalR backplane. Plan for session affinity if using normal SignalR negotiation across replicas. WebSockets-only clients with skipped negotiation are another supported routing option. Retest with browsers on different replicas and record the result. [Microsoft SignalR scaling guidance](https://learn.microsoft.com/en-us/aspnet/core/signalr/scale?view=aspnetcore-11.0) · [Redis backplane setup](https://learn.microsoft.com/en-us/aspnet/core/signalr/redis-backplane?view=aspnetcore-11.0)
 
 ## Submission and demo
 

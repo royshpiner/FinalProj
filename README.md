@@ -21,26 +21,49 @@ Show Messages
 
 A successful POST and display in the table are separate checkpoints. A GET run immediately after POST can finish before the worker saves the notification. Kafka UI provides a view of the records published to the broker.
 
-Stages 1–4 are complete. A notification submitted from Angular appeared in the table after selecting **Show Messages**. The current work is Stage 5, packaging the API and Angular app in the Compose stack. [Stage 5 walkthrough](docs/assignment.md#5-full-compose-stack) · [All six stages](docs/assignment.md#implementation-stages) · [Progress log](docs/progress.md)
+Stages 1–5 are complete. The Compose stack passed the fresh-clone send-and-show check in commit `95577c9`. [All six stages](docs/assignment.md#implementation-stages) · [Progress log](docs/progress.md)
 
 ## Run the Compose stack
 
-The Stage 5 target is to clone [royshpiner/FinalProj](https://github.com/royshpiner/FinalProj) and run this command from its root.
+With Docker Desktop running, clone [royshpiner/FinalProj](https://github.com/royshpiner/FinalProj) and run this command from the repository root.
 
 ```powershell
 docker compose up --build
 ```
 
-| Service | Planned host address |
+| Service | Host address |
 | --- | --- |
-| Angular | `http://localhost:4200` |
-| C# API | `localhost:5000` |
+| Angular | `http://localhost:4200/login` |
+| C# API | `http://localhost:5000` |
 | Kafka UI | `http://localhost:8080` |
 | Kafka | `localhost:9092` |
 | Redis | `localhost:6379` |
 
-Full-stack startup and login are pending Stage 5 verification. Use the [Stage 1 walkthrough](docs/assignment.md#1-docker-infrastructure) for the current infrastructure exercise.
+On first startup, the API creates the demo accounts and saves them and its generated signing key in the `dashop-data` volume. Use these defaults for the local course demo.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@example.test` | `dashop-admin-demo` |
+| Viewer | `viewer@example.test` | `dashop-viewer-demo` |
+
+Sign in as Admin, open **Admin → Notifications**, send a message, and select **Show Messages** to see it. On a fresh broker, Kafka creates `admin-notifications` when the first message is published. The worker may log retries until then.
+
+`docker compose up --build` shows the build output and live logs from all five services. Add `-d` to start the services in the background. Use `docker compose ps` for status and `docker compose logs --tail 50 api kafka` for the most recent API and Kafka logs.
 
 ## Stage 6 restart experiment
 
-Pending. The experiment stops the API container, publishes three notifications through the Kafka CLI while the broker stays running, then starts the API again. This section will record which messages appear in Kafka and GET, the worker's logs, and Roy's explanation of how the consumer group's committed offsets account for the result.
+In the fresh-clone Compose stack, `docker compose stop api` stopped the API and its consumer. Kafka and Redis were still running. The Kafka console producer published `Stage 6 restart test 1`, `2`, and `3` to partition `0` of `admin-notifications` at offsets `1`, `2`, and `3`.
+
+| When | Group's committed offset | Kafka log-end offset | Lag |
+| --- | ---: | ---: | ---: |
+| Before stopping the API | 1 | 1 | 0 |
+| After publishing with the API stopped | 1 | 4 | 3 |
+| After restarting the API | 4 | 4 | 0 |
+
+Kafka stored the records while the API was offline. After `docker compose start api`, the worker rejoined `dashop-notifications` and resumed at the group's saved position, offset `1`. It saved each record in Redis before committing. After processing record `3`, the group's next offset was `4`, which matched the end of the partition. `AutoOffsetReset.Earliest` is the fallback when the group has no usable saved offset. This run resumed from its committed offset.
+
+The API logs showed all three Redis writes. **Show Messages** displayed the new notifications in order `3`, `2`, `1` because the worker prepends each record to the Redis list. `GET /api/notifications` returned each of the three IDs once, along with the original Stage 5 notification.
+
+## Optional bonus
+
+The planned SignalR bonus adds live dashboard toasts after the Kafka worker saves a notification to Redis. The [bonus walkthrough](docs/assignment.md#optional-signalr-and-replica-scaling) covers the two-browser acceptance check and the optional two-replica experiment.
