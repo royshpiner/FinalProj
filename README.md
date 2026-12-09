@@ -66,4 +66,6 @@ The API logs showed all three Redis writes. **Show Messages** displayed the new 
 
 ## Optional bonus
 
-The planned SignalR bonus adds live dashboard toasts after the Kafka worker saves a notification to Redis. The [bonus walkthrough](docs/assignment.md#optional-signalr-and-replica-scaling) covers the two-browser acceptance check and the optional two-replica experiment.
+The SignalR bonus shows a live toast on the shared dashboard after the Kafka worker saves the notification to Redis and commits its offset. In the two-browser Compose check, an Admin sent notifications while a Viewer stayed on Stations. The Viewer saw the toasts without clicking **Show Messages**. Info disappears after about five seconds. Warning and Critical stay until dismissed. Dismissed notifications remain available in **Show Messages**.
+
+See the [bonus walkthrough](docs/assignment.md#optional-signalr-and-replica-scaling) for the optional two-replica experiment.

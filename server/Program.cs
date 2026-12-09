@@ -10,10 +10,12 @@ using Confluent.Kafka;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
 using StackExchange.Redis;
+using Dashop.Api.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<JsonUserStore>();
 builder.Services.AddSingleton<JsonStationStore>();
@@ -211,5 +213,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
+app.MapHub<NotificationsHub>("/api/hubs/notifications", options =>
+{
+    options.CloseOnAuthenticationExpiration = true;
+});
 app.Run();

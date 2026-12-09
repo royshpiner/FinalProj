@@ -2,12 +2,14 @@ using System.Text.Json;
 using Confluent.Kafka;
 using Dashop.Api.Dtos;
 using StackExchange.Redis;
-
+using Dashop.Api.Hubs;
+using Microsoft.AspNetCore.SignalR;
 namespace Dashop.Api.Services;
 
 public sealed class NotificationConsumer(
     IConfiguration configuration,
     NotificationStore store,
+    IHubContext<NotificationsHub> hubContext,
     ILogger<NotificationConsumer> logger) : BackgroundService
 {
     private const string Topic = "admin-notifications";
@@ -61,11 +63,41 @@ public sealed class NotificationConsumer(
                 }
 
                 consumer.Commit(record);
+                if (notification is not null)
+                {
+                    await BroadcastAsync(notification, stoppingToken);
+                }
+                
             }
+            
         }
         finally
         {
             consumer.Close();
+        }
+    }
+
+    private async Task BroadcastAsync(NotificationEvent notification, CancellationToken stoppingToken)
+    {
+        try
+        {
+            await hubContext.Clients.All.SendAsync(
+                "NotificationReceived",
+                new
+                {
+                    notification.Id,
+                    notification.Title,
+                    notification.Body,
+                    notification.Severity
+                },
+                stoppingToken);
+        }
+        catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
+        {
+            logger.LogWarning(
+                exception,
+                "Could not broadcast notification {NotificationId}.",
+                notification.Id);
         }
     }
 
