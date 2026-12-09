@@ -1,0 +1,5 @@
+bin/
+obj/
+App_Data/users.json
+App_Data/station-releases.json
+App_Data/*.tmp

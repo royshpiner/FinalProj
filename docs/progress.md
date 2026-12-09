@@ -4,7 +4,7 @@ Update this log when a working session produces evidence, a decision, a blocker,
 
 ## Current checkpoint
 
-**Stage 5 is ready to begin in `FinalProj`.** Stage 4 passed when an Admin notification sent from Angular appeared in the table after selecting Show Messages. Stage 5 packages the API and Angular app in the same Compose stack and verifies startup from a fresh clone. Follow the [Stage 5 walkthrough](assignment.md#5-full-compose-stack).
+**Stage 5 is in progress in `FinalProj`.** Login and send-and-show work through the current Compose stack. The next step is to verify the Stage 5 revision in a fresh clone with a separate Compose project and fresh volumes. Follow the [Stage 5 walkthrough](assignment.md#5-full-compose-stack).
 
 The existing DASHOP app is the baseline for this work. Angular 22 is in `client/`, the .NET 11 API is in `server/`, and Git's `origin` is [royshpiner/FinalProj](https://github.com/royshpiner/FinalProj). Before the documentation handoff, the local branch was `main` at `6bf9a42` with a clean Git status. The repository root had no Compose file, and the notifications stages are pending.
 
@@ -13,8 +13,8 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 | 1. Docker infrastructure | Complete | Compose validated, three services running, Redis `PONG`, and CLI message visible in Kafka UI on partition `0`, offset `0`. Commit `d4cd426`. |
 | 2. API producer | Complete | Swagger notification visible in Kafka UI. Direct Kafka read confirmed all six fields on partition `0`, offset `1`. Commit `a3ece81` (`Add notification publishing to Kafka`). |
 | 3. Consumer and Redis | Complete | Swagger POST returned through GET. Kafka partition `0`, offset `2`, matched the newest Redis entry. Group next offset `3`, lag `0`. Commit `3301538` (`Consume Kafka notifications into Redis`). |
-| 4. Angular notifications screen | Complete | Chrome verified browser POST `202` and Show Messages GET `200` with the same notification ID. Redis held the same event. Commit `Add Angular notifications screen`. |
-| 5. Full Compose stack | Pending | Fresh clone runs and passes the flow with `docker compose up --build`, then working commit |
+| 4. Angular notifications screen | Complete | Chrome verified browser POST `202` and Show Messages GET `200` with the same notification ID. Redis held the same event. Commit `65a0c94` (`Add Angular notifications screen`). |
+| 5. Full Compose stack | In progress | All five services run. nginx login and Compose send-and-show passed. The clean-clone check and working commit are pending. |
 | 6. Restart experiment | Pending | Three CLI messages tested, observations and explanation in README, then working commit |
 | Optional SignalR and scaling | Pending | Begin after the six required stages if Roy chooses |
 
@@ -47,3 +47,12 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 - Roy added the Admin settings link, guarded `/admin/notifications` route, and component with `notifications.scss`. The Angular production build generated a lazy `notifications` chunk and reported the existing Users stylesheet budget warning. The send form is next.
 - At Roy's request, the assistant implemented the Angular send form. Headless Chrome with a mock API verified blank-field validation, a trimmed POST with `X-Dashop-Session: 1`, disabled controls during submission, draft preservation on `503`, and reset and confirmation on `202`. The production build, Prettier check, and all 10 Angular tests passed. The build still reports the existing Users stylesheet budget warning. The browser-to-Kafka/Redis flow is pending the Stage 4 acceptance check.
 - Completed Show Messages and the notifications table, with loading, empty, and error states. The screen uses the shared activity board and keeps Admin active in the dashboard rail. Chrome ran the production Angular build with an isolated instance of the real .NET API and the running Compose Kafka and Redis services. It signed in as the demo Admin, navigated through Admin Users to Notifications, sent `Stage 4 Angular live check e97600`, and checked that POST `202` and Show Messages GET `200` contained the same ID (`8c8fdb0a-ad53-4531-a818-c093ff91754e`). `redis-cli LRANGE dashop:notifications 0 19` confirmed the same ID. Chrome also verified the board toggle, table scrolling at 390 px without page overflow, Viewer redirect to Stations, and a `403` for the Viewer GET. All 10 Angular tests, Prettier for the notifications files, and the production build passed. The existing Users stylesheet budget warning remains.
+
+## 2026-12-09
+
+- Stage 4 was committed as `65a0c94` and verified on `origin/main`. Roy added the API Dockerfile and `.dockerignore`. `docker image inspect dashop-api:local` confirmed port `8080/tcp`. A disposable container verified `Dashop.Api.dll` and both seed JSON files were present and runtime JSON data was absent. API startup in Compose is still pending.
+- Roy fixed the web build by matching `client/nginx.conf` to the Dockerfile's `COPY` source. `dashop-web:local` built successfully. A disposable nginx container returned `200 OK` and the Angular `app-root` shell for a direct request to `/login`. API routing through nginx remains pending.
+- Roy added the `api` service, `dashop-data` volume, and API startup script. `docker compose config --quiet` exited successfully after the top-level volume declaration was added. API startup and login through Compose still need verification.
+- `docker compose ps api` showed `finalproj-api-1` running with host port `5000` mapped to container port `8080`. The API startup log reported two demo accounts created. A direct login with the Compose Admin account returned HTTP `200` at `http://127.0.0.1:5000/api/auth/login`.
+- Roy added the Compose `web` service and nginx `/api/` proxy to `api:8080` and reported that browser login worked. `docker compose ps` listed all five services running. A login request through port `4200` with `X-Dashop-Session: 1` returned `204` and set the DASHOP session cookie. Send and Show Messages still need verification through this stack.
+- Roy confirmed send-and-show worked in the current Compose stack. `redis-cli LRANGE dashop:notifications 0 19` found `Stage 5 Compose smoke test`. The Dockerfiles, startup script, and nginx configuration were still uncommitted when checked. Fresh-clone verification remains pending.
