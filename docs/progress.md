@@ -4,7 +4,7 @@ Update this log when a working session produces evidence, a decision, a blocker,
 
 ## Current checkpoint
 
-**Optional two-replica experiment acceptance passed.** Both replicas subscribed to the SignalR Redis backplane. The repeat test delivered to both Viewer clients and returned the same notification once through GET. After rebuilding the web image, separate Admin and Viewer Chrome sessions opened direct WebSockets and rendered the same Critical toast. The working commit is pending.
+**Optional two-replica experiment complete in `9ffd097`.** Both replicas subscribed to the SignalR Redis backplane. The repeat test delivered to both Viewer clients and returned the same notification once through GET. After rebuilding the web image, separate Admin and Viewer Chrome sessions opened direct WebSockets and rendered the same Critical toast.
 
 The existing DASHOP app is the baseline for this work. Angular 22 is in `client/`, the .NET 11 API is in `server/`, and Git's `origin` is [royshpiner/FinalProj](https://github.com/royshpiner/FinalProj). Before the documentation handoff, the local branch was `main` at `6bf9a42` with a clean Git status. The repository root had no Compose file, and the notifications stages are pending.
 
@@ -17,7 +17,7 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 | 5. Full Compose stack | Complete | Fresh clone of `95577c9` ran with `docker compose up --build`. Demo login returned `204`, and the Angular test message appeared in Redis. |
 | 6. Restart experiment | Complete | Group offset, log end, and lag went from `1/1/0` to `1/4/3` while API was stopped and `4/4/0` after restart. GET returned each test message once. Commit `626e403`. |
 | SignalR bonus | Complete | Roy reported a working two-browser Compose toast check. Commit `5e83dc1`. |
-| Optional replica experiment | Acceptance passed | Both replicas start, Angular opens direct WebSockets, and the Redis backplane delivered to both Viewer clients. A Chrome test verified the Critical toast in both sessions. Working commit pending. |
+| Optional replica experiment | Complete | Both replicas start, Angular opens direct WebSockets, and the Redis backplane delivered to both Viewer clients. A Chrome test verified the Critical toast in both sessions. Commit `9ffd097`. |
 
 ## 2026-12-08
 
@@ -77,3 +77,4 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 - Roy added the SignalR Redis backplane and reported a missing Viewer toast. Both API containers had the backplane assembly, and Redis reported two subscribers on `dashop:signalr:Dashop.Api.Hubs.NotificationsHub:all`. A test delivered `089f238f-1492-44ce-93a8-1d8675e092d4` to both direct Viewer clients, and GET returned it once.
 - nginx was still serving a bundle that used normal negotiation. Rebuilt only the Compose web service and confirmed the served bundle used direct WebSockets with skipped negotiation. Separate Admin and Viewer Chrome sessions got WebSocket `101` and rendered the same Critical toast. GET returned notification `9d543771-e1ef-4d92-95ad-aabc6f10f6da` once. Recorded the fix and results in the README.
 - Roy confirmed that the live toast appeared in his Viewer window after the web rebuild. The two-replica acceptance check passed.
+- Verified Roy's local commit `9ffd097` (`Support SignalR delivery across API replicas`). The working tree was clean and `main` was two commits ahead of `origin/main` when checked.
