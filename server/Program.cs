@@ -15,7 +15,12 @@ using Dashop.Api.Hubs;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddSignalR();
+builder.Services.AddSignalR()
+    .AddStackExchangeRedis(options =>
+    {
+        options.Configuration = CreateRedisOptions(builder.Configuration);
+        options.Configuration.ChannelPrefix = RedisChannel.Literal("dashop:signalr:");
+    });
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<JsonUserStore>();
 builder.Services.AddSingleton<JsonStationStore>();
@@ -74,16 +79,9 @@ builder.Services.AddSingleton<IProducer<Null, string>>(services =>
 builder.Services.AddSingleton<NotificationProducer>();
 
 builder.Services.AddSingleton<IConnectionMultiplexer>(services =>
-{
-    var configuration = services.GetRequiredService<IConfiguration>();
-    var connectionString = configuration.GetConnectionString("Redis")
-        ?? throw new InvalidOperationException("Set ConnectionStrings:Redis.");
+    ConnectionMultiplexer.Connect(
+        CreateRedisOptions(services.GetRequiredService<IConfiguration>())));
 
-    var options = ConfigurationOptions.Parse(connectionString);
-    options.AbortOnConnectFail = false;
-
-    return ConnectionMultiplexer.Connect(options);
-});
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<NotificationConsumer>();
 
@@ -218,3 +216,13 @@ app.MapHub<NotificationsHub>("/api/hubs/notifications", options =>
     options.CloseOnAuthenticationExpiration = true;
 });
 app.Run();
+
+static ConfigurationOptions CreateRedisOptions(IConfiguration configuration)
+{
+    var connectionString = configuration.GetConnectionString("Redis")
+        ?? throw new InvalidOperationException("Set ConnectionStrings:Redis.");
+
+    var options = ConfigurationOptions.Parse(connectionString);
+    options.AbortOnConnectFail = false;
+    return options;
+}

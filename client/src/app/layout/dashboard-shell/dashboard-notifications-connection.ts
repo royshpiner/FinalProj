@@ -1,5 +1,5 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { HubConnectionBuilder } from '@microsoft/signalr';
+import { HubConnectionBuilder, HttpTransportType } from '@microsoft/signalr';
 import type { NotificationItem } from '../../features/admin/notifications/notifications-api';
 
 type LiveNotification = Pick<NotificationItem, 'id' | 'title' | 'body' | 'severity'>;
@@ -13,7 +13,8 @@ export class DashboardNotificationsConnection {
 
   private readonly hub = new HubConnectionBuilder()
     .withUrl('/api/hubs/notifications', {
-      headers: { 'X-Dashop-Session': '1' },
+      transport: HttpTransportType.WebSockets,
+      skipNegotiation: true,
     })
     .withAutomaticReconnect()
     .build();

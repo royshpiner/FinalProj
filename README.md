@@ -69,3 +69,22 @@ The API logs showed all three Redis writes. **Show Messages** displayed the new 
 The SignalR bonus shows a live toast on the shared dashboard after the Kafka worker saves the notification to Redis and commits its offset. In the two-browser Compose check, an Admin sent notifications while a Viewer stayed on Stations. The Viewer saw the toasts without clicking **Show Messages**. Info disappears after about five seconds. Warning and Critical stay until dismissed. Dismissed notifications remain available in **Show Messages**.
 
 See the [bonus walkthrough](docs/assignment.md#optional-signalr-and-replica-scaling) for the optional two-replica experiment.
+
+### Two-replica experiment
+
+With the standard Compose configuration, `docker compose up -d --no-deps --no-recreate --scale api=2 api` kept `finalproj-api-1` running. Docker failed to start `finalproj-api-2` because both replicas requested the same host address and port, `127.0.0.1:5000`. Each replica can serve its own internal port `8080` through nginx on the Compose network.
+
+The `docker-compose.scale.yml` override clears the API's published host port. With both Compose files, two API replicas started and nginx remained available on `http://localhost:4200`.
+
+In that two-replica stack, SignalR negotiation returned `200`, followed by `404` on the WebSocket upgrade in three consecutive attempts. That result is consistent with negotiation and upgrade reaching different replicas. A direct, authenticated WebSocket upgrade through nginx returned `101` and completed the SignalR handshake. The Angular connection now uses direct WebSockets with skipped negotiation.
+
+For the delivery check, two Viewer clients connected directly through nginx. The Admin POST returned `202`, one of the two Viewer clients received `NotificationReceived`, and the Redis-backed GET returned the test notification once. Kafka reported two consumer-group members with only partition `0` assigned, to one member. The worker that owns the partition saves to the shared Redis list and broadcasts to its own SignalR connections. A Redis backplane is needed to forward that live event across the replicas.
+
+The API now registers the SignalR Redis backplane on the existing Redis service using the `dashop:signalr:` channel prefix. Both replicas subscribed to the broadcast channel. A repeat test delivered the same event to both Viewer connections while the Redis-backed GET returned the notification once. After rebuilding the web image with the direct WebSocket change, separate Admin and Viewer Chrome sessions both opened WebSockets with `101` and displayed the same Critical toast.
+
+To reproduce the scaled setup after the regular Compose stack has initialized `dashop-data`, run these commands from the repository root:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d --build --scale api=2
+docker compose -f docker-compose.yml -f docker-compose.scale.yml restart web
+```

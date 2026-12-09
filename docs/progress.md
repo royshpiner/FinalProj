@@ -4,7 +4,7 @@ Update this log when a working session produces evidence, a decision, a blocker,
 
 ## Current checkpoint
 
-**Single-replica SignalR bonus acceptance passed.** Roy reported the two-browser Compose toast check worked. The working commit is pending. The [optional two-replica experiment](assignment.md#optional-two-replica-experiment) follows that checkpoint. Stage 6 was committed as `626e403`.
+**Optional two-replica experiment acceptance passed.** Both replicas subscribed to the SignalR Redis backplane. The repeat test delivered to both Viewer clients and returned the same notification once through GET. After rebuilding the web image, separate Admin and Viewer Chrome sessions opened direct WebSockets and rendered the same Critical toast. The working commit is pending.
 
 The existing DASHOP app is the baseline for this work. Angular 22 is in `client/`, the .NET 11 API is in `server/`, and Git's `origin` is [royshpiner/FinalProj](https://github.com/royshpiner/FinalProj). Before the documentation handoff, the local branch was `main` at `6bf9a42` with a clean Git status. The repository root had no Compose file, and the notifications stages are pending.
 
@@ -16,8 +16,8 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 | 4. Angular notifications screen | Complete | Chrome verified browser POST `202` and Show Messages GET `200` with the same notification ID. Redis held the same event. Commit `65a0c94` (`Add Angular notifications screen`). |
 | 5. Full Compose stack | Complete | Fresh clone of `95577c9` ran with `docker compose up --build`. Demo login returned `204`, and the Angular test message appeared in Redis. |
 | 6. Restart experiment | Complete | Group offset, log end, and lag went from `1/1/0` to `1/4/3` while API was stopped and `4/4/0` after restart. GET returned each test message once. Commit `626e403`. |
-| SignalR bonus | Acceptance passed | Roy reported a working two-browser Compose toast check. Working commit pending. |
-| Optional replica experiment | Planned | Single-replica acceptance passed. Scaling and cross-replica delivery checks are pending. |
+| SignalR bonus | Complete | Roy reported a working two-browser Compose toast check. Commit `5e83dc1`. |
+| Optional replica experiment | Acceptance passed | Both replicas start, Angular opens direct WebSockets, and the Redis backplane delivered to both Viewer clients. A Chrome test verified the Critical toast in both sessions. Working commit pending. |
 
 ## 2026-12-08
 
@@ -69,3 +69,11 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 - Roy reported that Chrome showed a connected socket with no visible rows in the Messages panel. The running API assembly contained `BroadcastAsync`. An independent Compose check used an authenticated Viewer WebSocket through nginx and sent `SignalR WebSocket delivery check` as Admin. POST returned `202`, the Viewer received `NotificationReceived`, and the Redis-backed GET returned the same ID, `d605a47d-5cfd-4d71-b438-447d8613c1e6`.
 - Roy confirmed the incoming notification is now visible in Chrome's WebSocket Messages panel. The planned toast uses a five-second dismissal for Info and a manual dismiss button for Warning and Critical. The assignment leaves Warning timing open.
 - Roy reported the two-browser toast check passed after rebuilding the web service. Workspace inspection confirmed the dashboard renders the toast component, applies severity colors, starts an Info timer for five seconds, and clears timers when the dashboard is destroyed. Recorded the single-replica result in the README.
+- Verified Roy's local commit `5e83dc1` (`Add live notification toasts with SignalR`). The working tree was clean and `main` was one commit ahead of `origin/main` at the checkpoint. The current Compose configuration publishes `127.0.0.1:5000` for each API replica. The scale-up result is pending.
+- Roy ran `docker compose up -d --no-deps --no-recreate --scale api=2 api`. `finalproj-api-1` stayed running and `finalproj-api-2` failed with `Bind for 127.0.0.1:5000 failed: port is already allocated`. Validated that a proposed `ports: !reset []` override clears the API's host binding in the merged Compose configuration while retaining the web port and API data volume. Starting the two replicas with this override is pending.
+- Roy added `docker-compose.scale.yml` and confirmed `finalproj-api-1`, `finalproj-api-2`, and `finalproj-web-1` were up. Three authenticated negotiation requests through nginx returned `200` and their WebSocket upgrades returned `404`. A direct upgrade returned `101` and completed the SignalR handshake.
+- Kafka reported two members of `dashop-notifications`, with one assigned partition `0` and the other assigned none. Two direct Viewer WebSockets connected through nginx. The Admin posted `Two-replica toast baseline` and got `202`. One Viewer received event `3c717544-11de-426d-9cf7-33570763d6ad`; the Redis-backed GET returned that ID once. Recorded the results in the README.
+- Roy completed the Angular connection change. Workspace inspection confirmed `HttpTransportType.WebSockets` and `skipNegotiation: true` in the dashboard service.
+- Roy added the SignalR Redis backplane and reported a missing Viewer toast. Both API containers had the backplane assembly, and Redis reported two subscribers on `dashop:signalr:Dashop.Api.Hubs.NotificationsHub:all`. A test delivered `089f238f-1492-44ce-93a8-1d8675e092d4` to both direct Viewer clients, and GET returned it once.
+- nginx was still serving a bundle that used normal negotiation. Rebuilt only the Compose web service and confirmed the served bundle used direct WebSockets with skipped negotiation. Separate Admin and Viewer Chrome sessions got WebSocket `101` and rendered the same Critical toast. GET returned notification `9d543771-e1ef-4d92-95ad-aabc6f10f6da` once. Recorded the fix and results in the README.
+- Roy confirmed that the live toast appeared in his Viewer window after the web rebuild. The two-replica acceptance check passed.
