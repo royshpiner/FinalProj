@@ -2,15 +2,13 @@ import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/htt
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { MessageBoard } from '../../../layout/message-board/message-board';
 import { MessageBoardState } from '../../../layout/message-board/message-board-state';
 import { User } from '../user';
 import { AuthApi } from '../../auth/auth-api';
 
 @Component({
-  imports: [RouterLink, MessageBoard, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   selector: 'app-users',
   templateUrl: './users.html',
   styleUrl: './users.scss',
@@ -32,7 +30,6 @@ export class Users {
   }
 
   private readonly messageBoard = inject(MessageBoardState);
-  protected readonly boardVisible = this.messageBoard.visible;
 
   protected readonly users = httpResource<User[]>(() => ({
     url: '/api/users',

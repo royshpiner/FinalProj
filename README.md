@@ -4,7 +4,7 @@ DASHOP is a course project for station operations and user administration. The A
 
 ## Run the existing app
 
-Follow the [local development guide](client/README.md) for the .NET development certificate, User Secrets, demo account setup, and commands to run the API and Angular. The development client opens at `http://localhost:4200/login` and proxies API calls to `https://localhost:7043`.
+Use the Compose stack below for the full app. The local development guide also covers running the API and Angular directly on Windows with a separate MySQL database in Docker. [Local development guide](client/README.md)
 
 ## System notifications assignment
 
@@ -38,8 +38,13 @@ docker compose up --build
 | Kafka UI | `http://localhost:8080` |
 | Kafka | `localhost:9092` |
 | Redis | `localhost:6379` |
+| MySQL | `dashop-db:3306` on the Compose network |
 
-On first startup, the API creates the demo accounts and saves them and its generated signing key in the `dashop-data` volume. Use these defaults for the local course demo.
+Compose waits for MySQL to become healthy, runs the `api-migrate` job, and starts the API after the job succeeds. The job applies EF Core migrations, adds missing station seed rows, and imports any legacy `users.json` and `station-releases.json` from the existing `dashop-data` volume. The import records completion in MySQL in the same transaction as the imported rows, so rerunning it does not duplicate history or restore deleted users.
+
+Stations, releases, accounts, and user activity are stored in the `dashop-mysql-data` volume. The `dashop-data` volume holds the shared JWT signing key and any original JSON files. The API job reads the original files without changing them. Keep both volumes when rebuilding or restarting the stack.
+
+If a fresh volume has no legacy user directory, the migration job creates the accounts below. Existing accounts retain their passwords. For a cutover from a running JSON-backed checkout, stop that checkout's API with `docker compose stop api` before starting the new stack so the import captures all saved changes.
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -48,7 +53,7 @@ On first startup, the API creates the demo accounts and saves them and its gener
 
 Sign in as Admin, open **Admin → Notifications**, send a message, and select **Show Messages** to see it. On a fresh broker, Kafka creates `admin-notifications` when the first message is published. The worker may log retries until then.
 
-`docker compose up --build` shows the build output and live logs from all five services. Add `-d` to start the services in the background. Use `docker compose ps` for status and `docker compose logs --tail 50 api kafka` for the most recent API and Kafka logs.
+`docker compose up --build` shows the build output and live service logs. Add `-d` to start in the background. Use `docker compose ps -a` for service status and `docker compose logs api-migrate` to see the migration and import result.
 
 ## Stage 6 restart experiment
 

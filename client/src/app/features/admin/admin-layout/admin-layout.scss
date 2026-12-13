@@ -1,0 +1,86 @@
+:host {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  flex-direction: column;
+}
+
+.admin-header {
+  margin-block-end: 32px;
+}
+
+.admin-header h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.admin-content,
+.admin-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.admin-content {
+  flex: 1;
+}
+
+.admin-content > *,
+.admin-workspace > * {
+  min-inline-size: 0;
+}
+
+.admin-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-page router-outlet {
+  display: none;
+}
+
+.admin-settings-nav {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.admin-settings-link {
+  display: flex;
+  min-block-size: 38px;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 20px;
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.admin-settings-link.active {
+  background: var(--gradient-primary);
+  color: var(--color-surface);
+}
+
+.admin-settings-link:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (min-width: 64rem) {
+  .admin-workspace {
+    grid-template-columns: clamp(9rem, 13.542vw, 16.25rem) minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (min-width: 72rem) {
+  .admin-content:not(.board-hidden) {
+    grid-template-columns: minmax(0, 1fr) clamp(16rem, 23vw, 27.125rem);
+  }
+}

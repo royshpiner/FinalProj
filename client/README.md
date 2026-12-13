@@ -1,8 +1,16 @@
 # DASHOP client
 
-DASHOP is an Angular client backed by the ASP.NET Core API in `../server`. Install Node.js 24, npm, and the .NET 11 SDK.
+DASHOP is an Angular client backed by the ASP.NET Core API in `../server`. For local development, install Node.js 24, npm, the .NET 11 SDK, and Docker Desktop. For the full Docker setup, see the [root README](../README.md#run-the-compose-stack).
 
 ## First run on a machine
+
+Start the local development MySQL container from the repository root. It has its own volume and exposes port 3307 on your machine.
+
+```powershell
+docker compose -p dashop-local-dev -f docker-compose.yml -f docker-compose.dev.yml up -d --wait dashop-db
+```
+
+The API also uses Kafka at `localhost:9092` and Redis at `localhost:6379`. If the regular Compose stack is running, those services can supply both dependencies. Otherwise start them from the root with `docker compose up -d kafka redis`.
 
 From `server/`, trust the local HTTPS certificate and configure .NET User Secrets. Generate the signing key once per machine. Replace the password placeholders with your local demo passwords.
 
@@ -15,21 +23,22 @@ try { $random.GetBytes($keyBytes) } finally { $random.Dispose() }
 dotnet user-secrets set 'AppSettings:Token' ([Convert]::ToBase64String($keyBytes))
 dotnet user-secrets set 'DemoUsers:Passwords:admin@example.test' '<demo admin password>'
 dotnet user-secrets set 'DemoUsers:Passwords:viewer@example.test' '<demo viewer password>'
+dotnet user-secrets set 'ConnectionStrings:MySql' 'Server=127.0.0.1;Port=3307;Database=dashop;User ID=dashop;Password=dashop-dev-db'
 
-dotnet run -- --SeedDemoUsers=true
+dotnet run --launch-profile https -- --MigrateDatabase=true --SeedDemoUsers=true
 ```
 
-The seeder creates missing demo accounts. Existing accounts keep their current passwords. Runtime users and station releases are stored in local JSON files under `server/App_Data/`. Seed examples are tracked in Git.
+The migration command reads legacy JSON in `server/App_Data/` on the first run against this database. It imports users, user activity, and release history, or generates demo accounts if the user file is absent. Existing accounts keep their current passwords. The local development database is separate from the database used by the full Compose application. Use the configured MySQL password in the connection string if you set `DASHOP_MYSQL_PASSWORD`.
 
 ## Start both apps
 
 Run the API from `server/`:
 
 ```powershell
-dotnet run
+dotnet run --launch-profile https
 ```
 
-Run Angular from `client/`. Install dependencies with `npm.cmd ci` on a fresh checkout.
+Run Angular from `client/`. Install dependencies with `npm.cmd ci` on a fresh checkout. If the Compose web container already uses port 4200, run `docker compose stop web` from the root before starting Angular.
 
 ```powershell
 $env:NODE_USE_SYSTEM_CA = '1'

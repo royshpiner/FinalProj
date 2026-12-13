@@ -26,7 +26,42 @@ services:
     image: redis:7-alpine
     ports:
       - "6379:6379"
-    
+
+  dashop-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: dashop
+      MYSQL_USER: dashop
+      MYSQL_PASSWORD: "${DASHOP_MYSQL_PASSWORD:-dashop-dev-db}"
+      MYSQL_ROOT_PASSWORD: "${DASHOP_MYSQL_ROOT_PASSWORD:-dashop-dev-root}"
+    volumes:
+      - dashop-mysql-data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mysql --protocol=TCP --host=127.0.0.1 --user="$${MYSQL_USER}"
+          --password="$${MYSQL_PASSWORD}" --database="$${MYSQL_DATABASE}"
+          --execute="SELECT 1" >/dev/null 2>&1
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  api-migrate:
+    build: ./server
+    entrypoint: ["dotnet", "Dashop.Api.dll", "--MigrateDatabase=true", "--SeedDemoUsers=true"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__MySql: &dashop-mysql-connection "Server=dashop-db;Port=3306;Database=dashop;User ID=dashop;Password=${DASHOP_MYSQL_PASSWORD:-dashop-dev-db}"
+      DemoUsers__Passwords__admin@example.test: "${DASHOP_ADMIN_PASSWORD:-dashop-admin-demo}"
+      DemoUsers__Passwords__viewer@example.test: "${DASHOP_VIEWER_PASSWORD:-dashop-viewer-demo}"
+    depends_on:
+      dashop-db:
+        condition: service_healthy
+    volumes:
+      - dashop-data:/app/App_Data:ro
+
   api:
     build: ./server
     ports:
@@ -35,11 +70,14 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       Kafka__BootstrapServers: kafka:29092
       ConnectionStrings__Redis: redis:6379
-      DASHOP_ADMIN_PASSWORD: "${DASHOP_ADMIN_PASSWORD:-dashop-admin-demo}"
-      DASHOP_VIEWER_PASSWORD: "${DASHOP_VIEWER_PASSWORD:-dashop-viewer-demo}"
+      ConnectionStrings__MySql: *dashop-mysql-connection
     depends_on:
-      - kafka
-      - redis
+      kafka:
+        condition: service_started
+      redis:
+        condition: service_started
+      api-migrate:
+        condition: service_completed_successfully
     volumes:
       - dashop-data:/app/App_Data
 
@@ -53,3 +91,4 @@ services:
 
 volumes:
   dashop-data:
+  dashop-mysql-data:

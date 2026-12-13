@@ -1,8 +1,11 @@
+# Local notes and generated artifacts
 /AGENTS.md
-/output/pdf/Final-Project-Implementation-Plan.pdf
-/output/figma/
+/output/
 
+# Local Compose settings
+/.env
 
+# Legacy runtime data
 /server/App_Data/users.json
 /server/App_Data/users.json.*.tmp
 /server/App_Data/station-releases.json

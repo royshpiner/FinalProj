@@ -43,6 +43,11 @@ export const routes: Routes = [
       },
       {
         path: 'admin',
+        canActivateChild: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/admin-layout/admin-layout').then(
+            ({ AdminLayout }) => AdminLayout,
+          ),
         children: [
           {
             path: '',
@@ -52,13 +57,11 @@ export const routes: Routes = [
           {
             path: 'users',
             title: 'Users | DASHOP',
-            canActivate: [adminGuard],
             loadComponent: () => import('./features/admin/users/users').then(({ Users }) => Users),
           },
           {
             path: 'notifications',
             title: 'Notifications | DASHOP',
-            canActivate: [adminGuard],
             loadComponent: () =>
               import('./features/admin/notifications/notifications').then(
                 ({ Notifications }) => Notifications,

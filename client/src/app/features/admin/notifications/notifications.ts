@@ -3,8 +3,6 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { MessageBoard } from '../../../layout/message-board/message-board';
-import { MessageBoardState } from '../../../layout/message-board/message-board-state';
 import {
   NotificationsApi,
   type NotificationItem,
@@ -12,7 +10,7 @@ import {
 } from './notifications-api';
 
 @Component({
-  imports: [DatePipe, MessageBoard, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule],
   selector: 'app-notifications',
   templateUrl: './notifications.html',
   styleUrl: './notifications.scss',
@@ -31,7 +29,6 @@ export class Notifications {
   protected readonly sending = signal(false);
   protected readonly sentTitle = signal('');
   protected readonly sendError = signal('');
-  protected readonly boardVisible = inject(MessageBoardState).visible;
   protected readonly messages = signal<NotificationItem[] | null>(null);
   protected readonly loadingMessages = signal(false);
   protected readonly loadError = signal('');

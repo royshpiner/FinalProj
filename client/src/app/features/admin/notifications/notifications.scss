@@ -1,26 +1,8 @@
-h1 {
-  margin: 0 0 24px;
-  font-size: 2rem;
-  font-weight: 500;
-  line-height: 1.25;
-}
-
-.notifications-content,
-.notifications-workspace {
+:host {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 16px;
-}
-
-.notifications-content {
-  align-items: start;
-}
-
-@media (min-width: 72rem) {
-  .notifications-content:not(.board-hidden) {
-    grid-template-columns: minmax(0, 1fr) clamp(16rem, 23vw, 27.125rem);
-  }
 }
 
 form,

@@ -1,0 +1,31 @@
+<header class="admin-header">
+  <h1>Admin settings</h1>
+</header>
+
+<div class="admin-content" [class.board-hidden]="!boardVisible()">
+  <div class="admin-workspace">
+    <nav class="admin-settings-nav" aria-label="Admin settings">
+      <a
+        class="admin-settings-link"
+        routerLink="/admin/users"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+      >
+        <img src="/images/admin/users.svg" width="18" height="18" alt="" />
+        Users
+      </a>
+      <a
+        class="admin-settings-link"
+        routerLink="/admin/notifications"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+      >
+        Notifications
+      </a>
+    </nav>
+    <div class="admin-page">
+      <router-outlet />
+    </div>
+  </div>
+  <app-message-board id="dashboard-message-board" [hidden]="!boardVisible()" />
+</div>
