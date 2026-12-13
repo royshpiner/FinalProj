@@ -2,13 +2,14 @@ using Dashop.Api.Data;
 using Dashop.Api.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Dashop.Api.Controllers;
 
 [ApiController]
 [Authorize]
 [Route("api/stations")]
-public sealed class StationsController(JsonStationStore stationStore) : ControllerBase
+public sealed class StationsController(DashopDbContext database) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<StationListItem[]>> GetAll(
@@ -20,11 +21,15 @@ public sealed class StationsController(JsonStationStore stationStore) : Controll
             return BadRequest("Status must be blocked or released.");
         }
 
-        var stations = await stationStore.ReadAllAsync(cancellationToken);
-        var releases = await stationStore.ReadReleasesAsync(cancellationToken);
+        var stations = await database.Stations
+            .AsNoTracking()
+            .OrderBy(station => station.MacAddress)
+            .ToArrayAsync(cancellationToken);
         var now = DateTimeOffset.UtcNow;
-        var activeExpiries = releases
+        var releases = await database.StationReleases.AsNoTracking()
             .Where(release => release.ReleasedAt <= now && now < release.ExpiresAt)
+            .ToArrayAsync(cancellationToken);
+        var activeExpiries = releases
             .GroupBy(release => release.StationId)
             .ToDictionary(group => group.Key, group => group.Max(release => release.ExpiresAt));
 

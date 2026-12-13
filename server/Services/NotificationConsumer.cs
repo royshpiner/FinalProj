@@ -66,10 +66,8 @@ public sealed class NotificationConsumer(
                 if (notification is not null)
                 {
                     await BroadcastAsync(notification, stoppingToken);
-                }
-                
+                }                
             }
-            
         }
         finally
         {

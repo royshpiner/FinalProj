@@ -3,13 +3,16 @@ using Dashop.Api.Data;
 using Dashop.Api.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Dashop.Api.Controllers;
 
 [ApiController]
 [Authorize(Roles = "Admin")]
 [Route("api/station-releases")]
-public sealed class StationReleasesController(JsonStationStore stationStore) : ControllerBase
+public sealed class StationReleasesController(
+    DashopDbContext database,
+    StationReleaseStore releaseStore) : ControllerBase
 {
     [HttpPost]
     public async Task<ActionResult<StationRelease[]>> Create(
@@ -29,15 +32,16 @@ public sealed class StationReleasesController(JsonStationStore stationStore) : C
         }
 
         var ids = request.StationIds.ToHashSet();
-        var stations = await stationStore.ReadAllAsync(cancellationToken);
-        var knownIds = stations.Select(station => station.Id).ToHashSet();
+        var knownIds = await database.Stations
+            .Select(station => station.Id)
+            .ToHashSetAsync(cancellationToken);
 
         if (!ids.IsSubsetOf(knownIds))
         {
             return BadRequest("Every station ID must exist.");
         }
 
-        var saved = await stationStore.CreateReleasesAsync(
+        var saved = await releaseStore.CreateAsync(
             request.RequestId, userId, ids, request.DurationHours, cancellationToken);
 
         if (saved is null)

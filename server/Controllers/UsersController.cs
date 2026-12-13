@@ -11,7 +11,7 @@ namespace Dashop.Api.Controllers;
 [Authorize(Roles = "Admin")]
 [Route("api/users")]
 public sealed class UsersController(
-    JsonUserStore userStore,
+    UserStore userStore,
     IPasswordHasher<AppUser> passwordHasher) : ControllerBase
 {
     [HttpPost]
@@ -39,9 +39,9 @@ public sealed class UsersController(
         var result = await userStore.CreateAsync(user, actorId, cancellationToken);
         return result switch
         {
-            JsonUserStore.CreationResult.Created => StatusCode(StatusCodes.Status201Created, ToListItem(user)),
-            JsonUserStore.CreationResult.ActorNotAdmin => Forbid(),
-            JsonUserStore.CreationResult.DuplicateIdentity => DuplicateIdentity(),
+            UserStore.CreationResult.Created => StatusCode(StatusCodes.Status201Created, ToListItem(user)),
+            UserStore.CreationResult.ActorNotAdmin => Forbid(),
+            UserStore.CreationResult.DuplicateIdentity => DuplicateIdentity(),
             _ => throw new InvalidOperationException("Unexpected user creation result.")
         };
     }
@@ -68,10 +68,10 @@ public sealed class UsersController(
 
         return result switch
         {
-            JsonUserStore.ProfileUpdateResult.Updated => NoContent(),
-            JsonUserStore.ProfileUpdateResult.NotFound => NotFound(),
-            JsonUserStore.ProfileUpdateResult.ActorNotAdmin => Forbid(),
-            JsonUserStore.ProfileUpdateResult.DuplicateIdentity => DuplicateIdentity(),
+            UserStore.ProfileUpdateResult.Updated => NoContent(),
+            UserStore.ProfileUpdateResult.NotFound => NotFound(),
+            UserStore.ProfileUpdateResult.ActorNotAdmin => Forbid(),
+            UserStore.ProfileUpdateResult.DuplicateIdentity => DuplicateIdentity(),
             _ => throw new InvalidOperationException("Unexpected profile update result.")
         };
     }
@@ -88,10 +88,10 @@ public sealed class UsersController(
 
         return result switch
         {
-            JsonUserStore.RemovalResult.Removed => NoContent(),
-            JsonUserStore.RemovalResult.NotFound => NotFound(),
-            JsonUserStore.RemovalResult.ActorNotAdmin => Forbid(),
-            JsonUserStore.RemovalResult.SelfRemoval => Conflict(new ProblemDetails
+            UserStore.RemovalResult.Removed => NoContent(),
+            UserStore.RemovalResult.NotFound => NotFound(),
+            UserStore.RemovalResult.ActorNotAdmin => Forbid(),
+            UserStore.RemovalResult.SelfRemoval => Conflict(new ProblemDetails
             {
                 Title = "You cannot remove your own account."
             }),

@@ -13,7 +13,7 @@ namespace Dashop.Api.Controllers;
 [Route("api/auth")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class AuthController(
-    JsonUserStore userStore,
+    UserStore userStore,
     IPasswordHasher<AppUser> passwordHasher,
     JwtTokenService jwtTokenService) : ControllerBase
 {

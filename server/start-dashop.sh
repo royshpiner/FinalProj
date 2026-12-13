@@ -5,17 +5,16 @@ if [ -z "${AppSettings__Token:-}" ]; then
     key_file=/app/App_Data/jwt-signing-key
 
     if [ ! -s "$key_file" ]; then
-        (umask 077; head -c 64 /dev/urandom | base64 -w 0 > "${key_file}.tmp")
-        mv "${key_file}.tmp" "$key_file"
+        key_temp=$(mktemp "${key_file}.XXXXXX")
+        trap 'rm -f "$key_temp"' EXIT
+        head -c 64 /dev/urandom | base64 -w 0 > "$key_temp"
+        ln "$key_temp" "$key_file" 2>/dev/null || [ -s "$key_file" ]
+        rm -f "$key_temp"
+        trap - EXIT
     fi
 
     AppSettings__Token=$(cat "$key_file")
     export AppSettings__Token
 fi
-
-env \
-    "DemoUsers__Passwords__admin@example.test=${DASHOP_ADMIN_PASSWORD}" \
-    "DemoUsers__Passwords__viewer@example.test=${DASHOP_VIEWER_PASSWORD}" \
-    dotnet Dashop.Api.dll --SeedDemoUsers=true
 
 exec dotnet Dashop.Api.dll

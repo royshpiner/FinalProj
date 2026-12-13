@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
 using StackExchange.Redis;
 using Dashop.Api.Hubs;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,9 +23,40 @@ builder.Services.AddSignalR()
         options.Configuration.ChannelPrefix = RedisChannel.Literal("dashop:signalr:");
     });
 builder.Services.AddProblemDetails();
-builder.Services.AddSingleton<JsonUserStore>();
-builder.Services.AddSingleton<JsonStationStore>();
+builder.Services.AddScoped<UserStore>();
+builder.Services.AddScoped<StationReleaseStore>();
+builder.Services.AddScoped<DatabaseInitializer>();
 builder.Services.AddScoped<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
+builder.Services.AddDbContext<DashopDbContext>(options =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("MySql")
+        ?? throw new InvalidOperationException("Set ConnectionStrings:MySql.");
+
+    options.UseMySQL(connectionString);
+});
+var migrateDatabase = builder.Configuration.GetValue<bool>("MigrateDatabase");
+var seedDemoUsers = builder.Configuration.GetValue<bool>("SeedDemoUsers");
+if (migrateDatabase || seedDemoUsers)
+{
+    if (seedDemoUsers && !builder.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException("Demo accounts can only be seeded in Development.");
+    }
+
+    await using var databaseApp = builder.Build();
+    await using var scope = databaseApp.Services.CreateAsyncScope();
+    var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
+    if (migrateDatabase)
+    {
+        await initializer.InitializeAsync(seedDemoUsers, CancellationToken.None);
+    }
+    else
+    {
+        await initializer.SeedDemoUsersAsync(CancellationToken.None);
+    }
+
+    return;
+}
 builder.Services.AddOpenApi(options =>
 {
     const string bearerScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -131,7 +163,7 @@ builder.Services
                     return;
                 }
 
-                var userStore = context.HttpContext.RequestServices.GetRequiredService<JsonUserStore>();
+                var userStore = context.HttpContext.RequestServices.GetRequiredService<UserStore>();
                 if (!await userStore.ExistsAsync(userId, context.HttpContext.RequestAborted))
                 {
                     context.Fail("The account no longer exists.");
@@ -172,23 +204,6 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddSingleton<JwtTokenService>();
 
 var app = builder.Build();
-
-if (app.Configuration.GetValue<bool>("SeedDemoUsers"))
-{
-    if (!app.Environment.IsDevelopment())
-    {
-        throw new InvalidOperationException(
-            "Demo accounts can only be seeded in Development.");
-    }
-
-    using var scope = app.Services.CreateScope();
-    var store = scope.ServiceProvider.GetRequiredService<JsonUserStore>();
-    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<AppUser>>();
-
-    var added = await store.SeedDemoUsersAsync(app.Configuration, hasher);
-    Console.WriteLine($"Created {added} demo account(s).");
-    return;
-}
 
 if (app.Environment.IsDevelopment())
 {

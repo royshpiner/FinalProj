@@ -5,7 +5,7 @@ namespace Dashop.Api.Data;
 internal static class JsonFile
 {
     internal static readonly JsonSerializerOptions Options =
-        new(JsonSerializerDefaults.Web) { WriteIndented = true };
+        new(JsonSerializerDefaults.Web);
 
     public static async Task<T> ReadAsync<T>(
         string path, CancellationToken cancellationToken = default) where T : class
@@ -31,26 +31,4 @@ internal static class JsonFile
         }
     }
 
-    public static async Task WriteAsync<T>(
-        string path, T value, CancellationToken cancellationToken = default)
-    {
-        var tempPath = $"{path}.{Guid.NewGuid():N}.tmp";
-
-        try
-        {
-            await using (var stream = new FileStream(
-                tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
-                bufferSize: 4096, useAsync: true))
-            {
-                await JsonSerializer.SerializeAsync(stream, value, Options, cancellationToken);
-            }
-
-            cancellationToken.ThrowIfCancellationRequested();
-            File.Move(tempPath, path, overwrite: true);
-        }
-        finally
-        {
-            File.Delete(tempPath);
-        }
-    }
 }
