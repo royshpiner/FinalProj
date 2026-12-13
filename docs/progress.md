@@ -106,3 +106,8 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 ## Admin settings navigation
 
 - Moved the Admin settings menu, heading, and Message board to the shared `AdminLayout` route so Users and Notifications use the same layout. Rebuilt the Compose web service. Chrome verified switching tabs, highlighting the current link, reloading Notifications, showing notification history, toggling the board, stacking the menu above the form at 375 px, and redirecting Viewers away from Admin routes.
+
+## courseProj container
+
+- Roy built the sibling Backend image. Verified `courseproj:local` ran with `Queue__Type=Sim` and `Storage__Directory=/data`, reported `Sent: True` and `Audit entries: 1`, and exited with code 0. A proposed `courseproj` service and named volume passed Compose validation. Adding them to `docker-compose.yml` and starting the combined stack are pending.
+- Roy added the `courseproj` service and `courseproj-data` volume to DASHOP Compose. The demo output matched the standalone run, the service finished with `Exited (0)`, and the API and web services remained up. The login page returned `200`, and a separate container found the nonempty SQLite outbox in the named volume.

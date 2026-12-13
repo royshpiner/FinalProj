@@ -88,7 +88,16 @@ services:
     depends_on:
       - api
 
+  courseproj:
+    build: ../courseProj/Backend
+    environment:
+      Queue__Type: Sim
+      Storage__Directory: /data
+    volumes:
+      - courseproj-data:/data
+
 
 volumes:
   dashop-data:
   dashop-mysql-data:
+  courseproj-data:
