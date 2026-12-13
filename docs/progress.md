@@ -78,3 +78,8 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 - nginx was still serving a bundle that used normal negotiation. Rebuilt only the Compose web service and confirmed the served bundle used direct WebSockets with skipped negotiation. Separate Admin and Viewer Chrome sessions got WebSocket `101` and rendered the same Critical toast. GET returned notification `9d543771-e1ef-4d92-95ad-aabc6f10f6da` once. Recorded the fix and results in the README.
 - Roy confirmed that the live toast appeared in his Viewer window after the web rebuild. The two-replica acceptance check passed.
 - Verified Roy's local commit `9ffd097` (`Support SignalR delivery across API replicas`). The working tree was clean and `main` was two commits ahead of `origin/main` when checked.
+
+## 2026-12-13
+
+- After the stack returned to one API replica, nginx still used an address from the two-replica setup. Kafka UI had taken that address and returned `404` for some auth requests. The browser log showed login `204`, the immediate `/me` request `404`, and `/me` `200` on refresh. Logout also sometimes received a Kafka UI `404`.
+- Ran `docker compose restart web` so nginx resolved the current API address. Chrome at `http://127.0.0.1:4200` then signed in and returned to Login on sign-out without reloading. The API returned login `204`, authenticated `/me` `200`, logout `204`, and subsequent `/me` `401`.
