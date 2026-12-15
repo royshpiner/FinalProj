@@ -111,3 +111,10 @@ The existing DASHOP app is the baseline for this work. Angular 22 is in `client/
 
 - Roy built the sibling Backend image. Verified `courseproj:local` ran with `Queue__Type=Sim` and `Storage__Directory=/data`, reported `Sent: True` and `Audit entries: 1`, and exited with code 0. A proposed `courseproj` service and named volume passed Compose validation. Adding them to `docker-compose.yml` and starting the combined stack are pending.
 - Roy added the `courseproj` service and `courseproj-data` volume to DASHOP Compose. The demo output matched the standalone run, the service finished with `Exited (0)`, and the API and web services remained up. The login page returned `200`, and a separate container found the nonempty SQLite outbox in the named volume.
+- Verified that commit `e00376e` records the DASHOP Compose wiring and documents the required sibling checkout. The README includes the log and status commands for checking the combined run.
+- Roy requested that DASHOP start independently again. Removed the `courseproj` service, its volume declaration, and its existing Compose container. Updated the README startup instructions. The default, development, and scaling Compose configurations validated, and the default service list contains only DASHOP services.
+
+## Operator role
+
+- Added `Operator` to the Add User form and API validation. Admin and Operator can release stations. Compiled ASP.NET Core authorization checks confirmed that View cannot release stations and Operator cannot access the Users or Notifications management APIs.
+- The API and Angular builds passed. All 12 Angular tests passed, including the Operator release journey and the redirect away from Admin settings. Rebuilt the API and web containers, verified the updated Angular bundles through nginx, and confirmed that anonymous `GET /api/auth/me` returned `401`.

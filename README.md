@@ -25,7 +25,7 @@ Stages 1–5 are complete. The Compose stack passed the fresh-clone send-and-sho
 
 ## Run the Compose stack
 
-With Docker Desktop running, clone [royshpiner/FinalProj](https://github.com/royshpiner/FinalProj). Place the `courseProj` checkout next to `FinalProj`, with its Dockerfile at `../courseProj/Backend/Dockerfile`. Run this command from the `FinalProj` root.
+With Docker Desktop running, clone [royshpiner/FinalProj](https://github.com/royshpiner/FinalProj) and run this command from the `FinalProj` root.
 
 ```powershell
 docker compose up --build
@@ -54,8 +54,6 @@ If a fresh volume has no legacy user directory, the migration job creates the ac
 Sign in as Admin, open **Admin → Notifications**, send a message, and select **Show Messages** to see it. On a fresh broker, Kafka creates `admin-notifications` when the first message is published. The worker may log retries until then.
 
 `docker compose up --build` shows the build output and live service logs. Add `-d` to start in the background. Use `docker compose ps -a` for service status and `docker compose logs api-migrate` to see the migration and import result.
-
-The `courseproj` service runs the Backend console demo once and saves its SQLite outbox in the `courseproj-data` volume. Check `docker compose logs courseproj` for `Sent: True` and `Audit entries: 1`. Docker shows `Exited (0)` when the demo finishes successfully. DASHOP's API and web app keep running.
 
 ## Stage 6 restart experiment
 

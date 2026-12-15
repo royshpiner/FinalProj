@@ -5,10 +5,30 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { DashboardNotificationsConnection } from '../../layout/dashboard-shell/dashboard-notifications-connection';
+import { DashboardShell } from '../../layout/dashboard-shell/dashboard-shell';
 import { AuthApi } from '../auth/auth-api';
 
 describe('Stations release journey verification', () => {
-  it('releases a selected station and shows the same board message on the Released tab', async () => {
+  beforeEach(() => {
+    TestBed.overrideComponent(DashboardShell, {
+      remove: { providers: [DashboardNotificationsConnection] },
+      add: {
+        providers: [
+          {
+            provide: DashboardNotificationsConnection,
+            useValue: {
+              toasts: signal([]),
+              start: () => Promise.resolve(),
+              stop: () => Promise.resolve(),
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  it.each(['Admin', 'Operator'])('%s can release a station across tabs', async (role) => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
@@ -17,7 +37,7 @@ describe('Stations release journey verification', () => {
         {
           provide: AuthApi,
           useValue: {
-            currentUser: signal({ email: 'admin@example.test', roles: ['Admin'] }),
+            currentUser: signal({ email: 'demo@example.test', roles: [role] }),
           },
         },
       ],

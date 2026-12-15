@@ -66,7 +66,7 @@ export class Users {
     lastName: '',
     email: ['', Validators.email],
     password: '',
-    role: this.formBuilder.control<'View' | 'Admin'>('View'),
+    role: this.formBuilder.control<'View' | 'Operator' | 'Admin'>('View'),
   });
   protected readonly creatingUser = signal(false);
   protected readonly createError = signal('');

@@ -1,6 +1,9 @@
 # Local notes and generated artifacts
 /AGENTS.md
 /output/
+/docs/DASHOP JWT Authentication Guide.docx
+/docs/DASHOP JWT Authentication Guide.pdf
+/docs/DASHOP Project Summary and Demo Prep.pdf
 
 # Local Compose settings
 /.env

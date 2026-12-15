@@ -30,9 +30,10 @@ export class Blocked {
 
   protected readonly columns = inject(StationColumns);
 
-  protected readonly canRelease = computed(
-    () => this.auth.currentUser()?.roles.includes('Admin') ?? false,
-  );
+  protected readonly canRelease = computed(() => {
+    const roles = this.auth.currentUser()?.roles ?? [];
+    return roles.includes('Admin') || roles.includes('Operator');
+  });
   protected readonly releasing = signal(false);
   protected readonly releaseError = signal('');
 

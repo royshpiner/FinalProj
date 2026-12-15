@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Dashop.Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,Operator")]
 [Route("api/station-releases")]
 public sealed class StationReleasesController(
     DashopDbContext database,
